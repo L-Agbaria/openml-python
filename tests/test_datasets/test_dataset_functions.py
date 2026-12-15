@@ -91,17 +91,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.production_server
-    def test_list_datasets_with_high_size_parameter(self):
-        # Testing on prod since concurrent deletion of uploded datasets make the test fail
-        self.use_production_server()
-
-        datasets_a = openml.datasets.list_datasets()
-        datasets_b = openml.datasets.list_datasets(size=np.inf)
-
-        # Reverting to test server
-        assert len(datasets_a) == len(datasets_b)
-
 
 @pytest.mark.test_server
 def test_tag_untag_dataset():
@@ -1603,6 +1592,17 @@ def test_data_fork():
         fork_dataset(
             data_id=999999,
         )
+
+
+@pytest.mark.production_server
+def test_list_datasets_with_high_size_parameter():
+    # Testing on prod since concurrent deletion of uploded datasets make the test fail
+
+    datasets_a = openml.datasets.list_datasets()
+    datasets_b = openml.datasets.list_datasets(size=np.inf)
+
+    # Reverting to test server
+    assert len(datasets_a) == len(datasets_b)
 
 
 @pytest.mark.parametrize(
