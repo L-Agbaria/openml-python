@@ -108,20 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def test_attributes_arff_from_df_unknown_dtype(self):
-        # check that an error is raised when the dtype is not supptagorted by
-        # liac-arff
-        data = [
-            [[1], ["2"], [3.0]],
-            [pd.Timestamp("2012-05-01"), pd.Timestamp("2012-05-02")],
-        ]
-        dtype = ["mixed-integer", "datetime64"]
-        for arr, dt in zip(data, dtype, strict=False):
-            df = pd.DataFrame(arr)
-            err_msg = f"The dtype '{dt}' of the column '0' is not currently supported by liac-arff"
-            with pytest.raises(ValueError, match=err_msg):
-                attributes_arff_from_df(df)
-
     @pytest.mark.test_server
     def test_create_dataset_numpy(self):
         data = np.array([[1, 2, 3], [1.2, 2.5, 3.8], [2, 5, 8], [0, 1, 0]]).T
@@ -1511,6 +1497,21 @@ def test_attributes_arff_from_df_mixed_dtype_categories():
     err_msg = "The column '0' of the dataframe is of 'category' dtype."
     with pytest.raises(ValueError, match=err_msg):
         attributes_arff_from_df(df)
+
+
+def test_attributes_arff_from_df_unknown_dtype():
+    # check that an error is raised when the dtype is not supptagorted by
+    # liac-arff
+    data = [
+        [[1], ["2"], [3.0]],
+        [pd.Timestamp("2012-05-01"), pd.Timestamp("2012-05-02")],
+    ]
+    dtype = ["mixed-integer", "datetime64"]
+    for arr, dt in zip(data, dtype, strict=False):
+        df = pd.DataFrame(arr)
+        err_msg = f"The dtype '{dt}' of the column '0' is not currently supported by liac-arff"
+        with pytest.raises(ValueError, match=err_msg):
+            attributes_arff_from_df(df)
 
 
 @pytest.mark.parametrize(
