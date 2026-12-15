@@ -106,44 +106,6 @@ class TestOpenMLDataset(TestBase):
                 time.sleep(poll_delay)
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
-    def test_create_dataset_row_id_attribute_error(self):
-        # meta-information
-        name = f"{self._get_sentinel()}-pandas_testing_dataset"
-        description = "Synthetic dataset created from a Pandas DataFrame"
-        creator = "OpenML tester"
-        collection_date = "01-01-2018"
-        language = "English"
-        licence = "MIT"
-        default_target_attribute = "target"
-        citation = "None"
-        original_data_url = "http://openml.github.io/openml-python"
-        paper_url = "http://openml.github.io/openml-python"
-        # Check that the index name is well inferred.
-        data = [["a", 1, 0], ["b", 2, 1], ["c", 3, 0], ["d", 4, 1], ["e", 5, 0]]
-        column_names = ["rnd_str", "integer", "target"]
-        df = pd.DataFrame(data, columns=column_names)
-        # affecting row_id_attribute to an unknown column should raise an error
-        err_msg = "should be one of the data attribute."
-        with pytest.raises(ValueError, match=err_msg):
-            openml.datasets.functions.create_dataset(
-                name=name,
-                description=description,
-                creator=creator,
-                contributor=None,
-                collection_date=collection_date,
-                language=language,
-                licence=licence,
-                default_target_attribute=default_target_attribute,
-                ignore_attribute=None,
-                citation=citation,
-                attributes="auto",
-                data=df,
-                row_id_attribute="unknown_row_id",
-                version_label="test",
-                original_data_url=original_data_url,
-                paper_url=paper_url,
-            )
-
     @pytest.mark.test_server
     def test_create_dataset_row_id_attribute_inference(self):
         # meta-information
@@ -1602,6 +1564,45 @@ def test_publish_fetch_ignore_attribute():
 
     downloaded_dataset = _wait_for_dataset_being_processed(dataset.id)
     assert downloaded_dataset.ignore_attribute == ignore_attribute
+
+
+def test_create_dataset_row_id_attribute_error():
+    # meta-information
+    name = f"{TestBase._get_sentinel()}-pandas_testing_dataset"
+    description = "Synthetic dataset created from a Pandas DataFrame"
+    creator = "OpenML tester"
+    collection_date = "01-01-2018"
+    language = "English"
+    licence = "MIT"
+    default_target_attribute = "target"
+    citation = "None"
+    original_data_url = "http://openml.github.io/openml-python"
+    paper_url = "http://openml.github.io/openml-python"
+    # Check that the index name is well inferred.
+    data = [["a", 1, 0], ["b", 2, 1], ["c", 3, 0], ["d", 4, 1], ["e", 5, 0]]
+    column_names = ["rnd_str", "integer", "target"]
+    df = pd.DataFrame(data, columns=column_names)
+    # affecting row_id_attribute to an unknown column should raise an error
+    err_msg = "should be one of the data attribute."
+    with pytest.raises(ValueError, match=err_msg):
+        openml.datasets.functions.create_dataset(
+            name=name,
+            description=description,
+            creator=creator,
+            contributor=None,
+            collection_date=collection_date,
+            language=language,
+            licence=licence,
+            default_target_attribute=default_target_attribute,
+            ignore_attribute=None,
+            citation=citation,
+            attributes="auto",
+            data=df,
+            row_id_attribute="unknown_row_id",
+            version_label="test",
+            original_data_url=original_data_url,
+            paper_url=paper_url,
+        )
 
 
 @pytest.mark.parametrize(
