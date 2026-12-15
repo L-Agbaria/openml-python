@@ -92,16 +92,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_get_online_dataset_format(self):
-        # Phoneme dataset
-        dataset_id = 77
-        dataset = openml.datasets.get_dataset(dataset_id)
-
-        assert dataset.format.lower() == _get_online_dataset_format(dataset_id), (
-            "The format of the ARFF files is different"
-        )
-
-    @pytest.mark.test_server
     def test_create_dataset_pandas(self):
         data = [
             ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
@@ -1519,6 +1509,17 @@ def test_topic_api_error():
             data_id=31,
             topic="business",
         )
+
+
+@pytest.mark.test_server
+def test_get_online_dataset_format():
+    # Phoneme dataset
+    dataset_id = 77
+    dataset = openml.datasets.get_dataset(dataset_id)
+
+    assert dataset.format.lower() == _get_online_dataset_format(dataset_id), (
+        "The format of the ARFF files is different"
+    )
 
 
 @pytest.mark.parametrize(
