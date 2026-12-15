@@ -1486,7 +1486,7 @@ def test_illegal_length_tag():
 
 
 @pytest.mark.production_server
-def test__name_to_id_with_deactivated():
+def test_name_to_id_with_deactivated():
     """Check that an activated dataset is returned if an earlier deactivated one exists."""
     # /d/1 was deactivated
     assert openml.datasets.functions._name_to_id("anneal", version=1) == 2
