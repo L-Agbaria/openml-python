@@ -109,35 +109,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_publish_dataset(self):
-        arff_file_path = (
-            self.static_cache_dir
-            / "org"
-            / "openml"
-            / "test"
-            / "data"
-            / "download"
-            / "1666876"
-            / "phpFsFYVN"
-            / "body.arff"
-        )
-        dataset = OpenMLDataset(
-            "anneal",
-            "test",
-            data_format="arff",
-            version=1,
-            licence="public",
-            default_target_attribute="class",
-            data_file=arff_file_path,
-        )
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.dataset_id)
-        TestBase.logger.info(
-            f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
-        )
-        assert isinstance(dataset.dataset_id, int)
-
-    @pytest.mark.test_server
     def test__retrieve_class_labels(self):
         openml.config.set_root_cache_directory(self.static_cache_dir)
         labels = openml.datasets.get_dataset(2).retrieve_class_labels()
@@ -1503,6 +1474,36 @@ def test_deletion_of_cache_dir():
         did_cache_dir,
     )
     assert not os.path.exists(did_cache_dir)  # noqa: PTH110
+
+
+@pytest.mark.test_server
+def test_publish_dataset(static_cache_dir):
+    arff_file_path = (
+        static_cache_dir
+        / "org"
+        / "openml"
+        / "test"
+        / "data"
+        / "download"
+        / "1666876"
+        / "phpFsFYVN"
+        / "body.arff"
+    )
+    dataset = OpenMLDataset(
+        "anneal",
+        "test",
+        data_format="arff",
+        version=1,
+        licence="public",
+        default_target_attribute="class",
+        data_file=arff_file_path,
+    )
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.dataset_id)
+    TestBase.logger.info(
+        f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
+    )
+    assert isinstance(dataset.dataset_id, int)
 
 
 @pytest.mark.parametrize(
