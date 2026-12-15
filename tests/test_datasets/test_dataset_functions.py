@@ -4,7 +4,6 @@ from __future__ import annotations
 import itertools
 import os
 import random
-import tempfile
 import time
 import uuid
 from collections.abc import Iterable
@@ -111,37 +110,6 @@ class TestOpenMLDataset(TestBase):
 
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
-
-    @mock.patch.object(S3Client, "download_file")
-    def test__get_dataset_parquet_is_cached(self, patch):
-        with tempfile.TemporaryDirectory() as tmp_path:
-            tmp_file_path = (
-                Path(tmp_path)
-                / "org"
-                / "openml"
-                / "test"
-                / "datasets"
-                / "0000"
-                / "0030"
-                / "dataset_30.pq"
-            )
-            tmp_file_path.parent.mkdir(parents=True)
-            with tmp_file_path.open(mode="w") as fh:
-                fh.write("test")
-
-            openml.config.set_root_cache_directory(tmp_path)
-            patch.side_effect = RuntimeError(
-                "download_parquet_url should not be called when loading from cache",
-            )
-
-            description = {
-                "oml:parquet_url": "https://test.openml.org/datasets/0000/0030/dataset_30.pq",
-                "oml:id": "30",
-            }
-            path = _get_dataset_parquet(description)
-            assert isinstance(path, Path), "_get_dataset_parquet returns a path"
-            assert path == tmp_file_path
-            assert path.is_file(), "_get_dataset_parquet returns path to real file"
 
     def test__get_dataset_parquet_file_does_not_exist(self):
         description = {
@@ -1506,6 +1474,27 @@ def test_download_s3_file_works_with_bucket_subdirectory():
     assert os.path.isfile(file_destination), (  # noqa: PTH113
         "download_file can download from subdirectories"
     )
+
+
+@mock.patch.object(S3Client, "download_file")
+def test_get_dataset_parquet_is_cached(patch, tmp_path):
+    openml.config.set_root_cache_directory(tmp_path)
+    description = {
+        "oml:parquet_url": "https://fake.openml.org/datasets/0000/0030/dataset_30.pq",
+        "oml:id": "30",
+    }
+    tmp_file_path = Path(openml.config.get_download_path(description["oml:parquet_url"]))
+    tmp_file_path.parent.mkdir(parents=True)
+    tmp_file_path.write_text("test")
+
+    patch.side_effect = RuntimeError(
+        "download_parquet_url should not be called when loading from cache",
+    )
+
+    path = _get_dataset_parquet(description)
+    assert isinstance(path, Path), "_get_dataset_parquet returns a path"
+    assert path == tmp_file_path
+    assert path.is_file(), "_get_dataset_parquet returns path to real file"
 
 
 @pytest.mark.parametrize(
