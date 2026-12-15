@@ -1495,7 +1495,7 @@ def test_get_dataset_features():
 
 
 @pytest.mark.test_server
-def test__get_dataset_qualities():
+def test_get_dataset_qualities():
     qualities = _get_dataset_qualities_file(2)
     assert isinstance(qualities, Path)
     assert qualities.exists()
