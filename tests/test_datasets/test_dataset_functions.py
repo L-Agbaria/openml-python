@@ -112,12 +112,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test__get_dataset_features(self):
-        features_file = _get_dataset_features_file(2)
-        assert isinstance(features_file, Path)
-        assert features_file.exists()
-
-    @pytest.mark.test_server
     def test__get_dataset_qualities(self):
         qualities = _get_dataset_qualities_file(2)
         assert isinstance(qualities, Path)
@@ -1497,6 +1491,13 @@ def test_getarff_md5_issue():
         match=r"expected checksum abc when downloading .*",
     ):
         _get_dataset_arff(dataset)
+
+
+@pytest.mark.test_server
+def test_get_dataset_features():
+    features_file = _get_dataset_features_file(2)
+    assert isinstance(features_file, Path)
+    assert features_file.exists()
 
 
 @pytest.mark.parametrize(
