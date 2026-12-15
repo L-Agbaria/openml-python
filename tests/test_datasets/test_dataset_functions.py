@@ -112,14 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.test_server
-    def test_get_dataset_uint8_dtype(self):
-        dataset = openml.datasets.get_dataset(1)
-        assert type(dataset) == OpenMLDataset  # noqa: E721
-        assert dataset.name == "anneal"
-        df, _, _, _ = dataset.get_data()
-        assert df["carbon"].dtype == "uint8"
-
     @pytest.mark.production_server
     def test_get_dataset_cannot_access_private_data(self):
         # Issue324 Properly handle private datasets when trying to access them
@@ -1498,6 +1490,15 @@ def test_get_dataset_download_all_files():
     # the default (false) is used, seems covered by
     # test_get_dataset_lazy
     raise NotImplementedError
+
+
+@pytest.mark.test_server
+def test_get_dataset_uint8_dtype():
+    dataset = openml.datasets.get_dataset(1)
+    assert type(dataset) == OpenMLDataset  # noqa: E721
+    assert dataset.name == "anneal"
+    df, _, _, _ = dataset.get_data()
+    assert df["carbon"].dtype == "uint8"
 
 
 @pytest.mark.parametrize(
