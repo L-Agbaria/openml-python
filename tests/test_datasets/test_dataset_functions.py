@@ -1487,7 +1487,9 @@ def test_check_datasets_active():
         ValueError,
         match=r"Could not find dataset\(s\) 79 in OpenML dataset list.",
     ):
-        openml.datasets.check_datasets_active([79])
+        openml.datasets.check_datasets_active(
+            dataset_ids=[79],
+        )
 
 
 @pytest.mark.parametrize(
