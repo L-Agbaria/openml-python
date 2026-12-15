@@ -112,16 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.test_server
-    def test_illegal_length_tag(self):
-        dataset = openml.datasets.get_dataset(1)
-        tag = "a" * 65
-        try:
-            dataset.push_tag(tag)
-            raise AssertionError()
-        except openml.exceptions.OpenMLServerException as e:
-            assert e.code == 477  # noqa: PT017
-
     @pytest.mark.production_server
     def test__name_to_id_with_deactivated(self):
         """Check that an activated dataset is returned if an earlier deactivated one exists."""
@@ -1489,6 +1479,17 @@ def test_illegal_character_tag():
     with pytest.raises(OpenMLServerException) as exc_info:
         dataset.push_tag(tag)
     assert exc_info.value.code == 477
+
+
+@pytest.mark.test_server
+def test_illegal_length_tag():
+    dataset = openml.datasets.get_dataset(1)
+    tag = "a" * 65
+    try:
+        dataset.push_tag(tag)
+        raise AssertionError()
+    except openml.exceptions.OpenMLServerException as e:
+        assert e.code == 477  # noqa: PT017
 
 
 @pytest.mark.parametrize(
