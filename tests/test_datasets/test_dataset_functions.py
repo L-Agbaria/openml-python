@@ -1487,7 +1487,7 @@ def test_name_to_id_with_multiple_active_error():
 def test_name_to_id_name_does_not_exist():
     """With multiple active datasets, retrieve the least recent active."""
     with pytest.raises(
-        RecursionError,
+        RuntimeError,
         match=r"No active datasets exist with name 'does_not_exist'\.",
     ):
         openml.datasets.functions._name_to_id(
