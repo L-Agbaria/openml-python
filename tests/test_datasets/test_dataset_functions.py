@@ -109,61 +109,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_create_dataset_list(self):
-        data = [
-            ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
-            ["b", "sunny", 80.0, 90.0, "TRUE", "no"],
-            ["c", "overcast", 83.0, 86.0, "FALSE", "yes"],
-            ["d", "rainy", 70.0, 96.0, "FALSE", "yes"],
-            ["e", "rainy", 68.0, 80.0, "FALSE", "yes"],
-            ["f", "rainy", 65.0, 70.0, "TRUE", "no"],
-            ["g", "overcast", 64.0, 65.0, "TRUE", "yes"],
-            ["h", "sunny", 72.0, 95.0, "FALSE", "no"],
-            ["i", "sunny", 69.0, 70.0, "FALSE", "yes"],
-            ["j", "rainy", 75.0, 80.0, "FALSE", "yes"],
-            ["k", "sunny", 75.0, 70.0, "TRUE", "yes"],
-            ["l", "overcast", 72.0, 90.0, "TRUE", "yes"],
-            ["m", "overcast", 81.0, 75.0, "FALSE", "yes"],
-            ["n", "rainy", 71.0, 91.0, "TRUE", "no"],
-        ]
-
-        attributes = [
-            ("rnd_str", "STRING"),
-            ("outlook", ["sunny", "overcast", "rainy"]),
-            ("temperature", "REAL"),
-            ("humidity", "REAL"),
-            ("windy", ["TRUE", "FALSE"]),
-            ("play", ["yes", "no"]),
-        ]
-
-        dataset = create_dataset(
-            name=f"{self._get_sentinel()}-ModifiedWeather",
-            description=("Testing dataset upload when the data is a list of lists"),
-            creator="OpenML test",
-            contributor=None,
-            collection_date="21-09-2018",
-            language="English",
-            licence="MIT",
-            default_target_attribute="play",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation="None",
-            attributes=attributes,
-            data=data,
-            version_label="test",
-            original_data_url="http://openml.github.io/openml-python",
-            paper_url="http://openml.github.io/openml-python",
-        )
-
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.id)
-        TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
-        assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
-            "Uploaded ARFF does not match original one"
-        )
-        assert _get_online_dataset_format(dataset.id) == "arff", "Wrong format for dataset"
-
-    @pytest.mark.test_server
     def test_create_dataset_sparse(self):
         # test the scipy.sparse.coo_matrix
         sparse_data = scipy.sparse.coo_matrix(
@@ -1511,6 +1456,62 @@ def test_create_dataset_numpy():
 
     assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
         "Uploaded arff does not match original one"
+    )
+    assert _get_online_dataset_format(dataset.id) == "arff", "Wrong format for dataset"
+
+
+@pytest.mark.test_server
+def test_create_dataset_list():
+    data = [
+        ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
+        ["b", "sunny", 80.0, 90.0, "TRUE", "no"],
+        ["c", "overcast", 83.0, 86.0, "FALSE", "yes"],
+        ["d", "rainy", 70.0, 96.0, "FALSE", "yes"],
+        ["e", "rainy", 68.0, 80.0, "FALSE", "yes"],
+        ["f", "rainy", 65.0, 70.0, "TRUE", "no"],
+        ["g", "overcast", 64.0, 65.0, "TRUE", "yes"],
+        ["h", "sunny", 72.0, 95.0, "FALSE", "no"],
+        ["i", "sunny", 69.0, 70.0, "FALSE", "yes"],
+        ["j", "rainy", 75.0, 80.0, "FALSE", "yes"],
+        ["k", "sunny", 75.0, 70.0, "TRUE", "yes"],
+        ["l", "overcast", 72.0, 90.0, "TRUE", "yes"],
+        ["m", "overcast", 81.0, 75.0, "FALSE", "yes"],
+        ["n", "rainy", 71.0, 91.0, "TRUE", "no"],
+    ]
+
+    attributes = [
+        ("rnd_str", "STRING"),
+        ("outlook", ["sunny", "overcast", "rainy"]),
+        ("temperature", "REAL"),
+        ("humidity", "REAL"),
+        ("windy", ["TRUE", "FALSE"]),
+        ("play", ["yes", "no"]),
+    ]
+
+    dataset = create_dataset(
+        name=f"{TestBase._get_sentinel()}-ModifiedWeather",
+        description=("Testing dataset upload when the data is a list of lists"),
+        creator="OpenML test",
+        contributor=None,
+        collection_date="21-09-2018",
+        language="English",
+        licence="MIT",
+        default_target_attribute="play",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation="None",
+        attributes=attributes,
+        data=data,
+        version_label="test",
+        original_data_url="http://openml.github.io/openml-python",
+        paper_url="http://openml.github.io/openml-python",
+    )
+
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.id)
+    TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
+    assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
+        "Uploaded ARFF does not match original one"
     )
     assert _get_online_dataset_format(dataset.id) == "arff", "Wrong format for dataset"
 
