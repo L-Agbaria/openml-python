@@ -113,21 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test_list_datasets_paginate(self):
-        size = 10
-        max = 100  # noqa: A001
-        for i in range(0, max, size):
-            datasets = openml.datasets.list_datasets(offset=i, size=size)
-            assert len(datasets) == size
-            assert len(datasets.columns) >= 2
-            assert "did" in datasets.columns
-            assert datasets["did"].dtype == int
-            assert "status" in datasets.columns
-            assert datasets["status"].dtype == pd.CategoricalDtype(
-                categories=["in_preparation", "active", "deactivated"],
-            )
-
-    @pytest.mark.test_server
     def test_list_datasets_empty(self):
         datasets = openml.datasets.list_datasets(tag="NoOneWouldUseThisTagAnyway")
         assert datasets.empty
@@ -1487,6 +1472,22 @@ def test_tag_untag_dataset():
 def test_list_datasets_length():
     datasets = openml.datasets.list_datasets()
     assert len(datasets) >= 100
+
+
+@pytest.mark.test_server
+def test_list_datasets_paginate():
+    size = 10
+    max = 100  # noqa: A001
+    for i in range(0, max, size):
+        datasets = openml.datasets.list_datasets(offset=i, size=size)
+        assert len(datasets) == size
+        assert len(datasets.columns) >= 2
+        assert "did" in datasets.columns
+        assert datasets["did"].dtype == int
+        assert "status" in datasets.columns
+        assert datasets["status"].dtype == pd.CategoricalDtype(
+            categories=["in_preparation", "active", "deactivated"],
+        )
 
 
 @pytest.mark.parametrize(
