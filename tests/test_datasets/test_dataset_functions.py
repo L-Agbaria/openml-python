@@ -113,13 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test_download_rowid(self):
-        # Smoke test which checks that the dataset has the row-id set correctly
-        did = 44
-        dataset = openml.datasets.get_dataset(did)
-        assert dataset.row_id_attribute == "Counter"
-
-    @pytest.mark.test_server
     def test__getarff_path_dataset_arff(self):
         openml.config.set_root_cache_directory(self.static_cache_dir)
         dataset = openml.datasets.get_dataset(2)
@@ -1511,6 +1504,14 @@ def test_get_dataset_sparse():
     X, *_ = dataset.get_data()
     assert isinstance(X, pd.DataFrame)
     assert all(isinstance(col, pd.SparseDtype) for col in X.dtypes)
+
+
+@pytest.mark.test_server
+def test_download_rowid():
+    # Smoke test which checks that the dataset has the row-id set correctly
+    did = 44
+    dataset = openml.datasets.get_dataset(did)
+    assert dataset.row_id_attribute == "Counter"
 
 
 @pytest.mark.parametrize(
