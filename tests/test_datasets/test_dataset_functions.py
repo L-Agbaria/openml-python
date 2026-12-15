@@ -91,131 +91,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.test_server
-    def test_create_dataset_pandas(self):
-        data = [
-            ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
-            ["b", "sunny", 80.0, 90.0, "TRUE", "no"],
-            ["c", "overcast", 83.0, 86.0, "FALSE", "yes"],
-            ["d", "rainy", 70.0, 96.0, "FALSE", "yes"],
-            ["e", "rainy", 68.0, 80.0, "FALSE", "yes"],
-        ]
-        column_names = [
-            "rnd_str",
-            "outlook",
-            "temperature",
-            "humidity",
-            "windy",
-            "play",
-        ]
-        df = pd.DataFrame(data, columns=column_names)
-        # enforce the type of each column
-        df["outlook"] = df["outlook"].astype("category")
-        df["windy"] = df["windy"].astype("bool")
-        df["play"] = df["play"].astype("category")
-        # meta-information
-        name = f"{self._get_sentinel()}-pandas_testing_dataset"
-        description = "Synthetic dataset created from a Pandas DataFrame"
-        creator = "OpenML tester"
-        collection_date = "01-01-2018"
-        language = "English"
-        licence = "MIT"
-        citation = "None"
-        original_data_url = "http://openml.github.io/openml-python"
-        paper_url = "http://openml.github.io/openml-python"
-        dataset = openml.datasets.functions.create_dataset(
-            name=name,
-            description=description,
-            creator=creator,
-            contributor=None,
-            collection_date=collection_date,
-            language=language,
-            licence=licence,
-            default_target_attribute="play",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation=citation,
-            attributes="auto",
-            data=df,
-            version_label="test",
-            original_data_url=original_data_url,
-            paper_url=paper_url,
-        )
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.id)
-        TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
-        assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
-            "Uploaded ARFF does not match original one"
-        )
-
-        # Check that DataFrame with Sparse columns are supported properly
-        sparse_data = scipy.sparse.coo_matrix(
-            (
-                [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-                ([0, 1, 1, 2, 2, 3, 3], [0, 1, 2, 0, 2, 0, 1]),
-            ),
-        )
-        column_names = ["input1", "input2", "y"]
-        df = pd.DataFrame.sparse.from_spmatrix(sparse_data, columns=column_names)
-        # meta-information
-        description = "Synthetic dataset created from a Pandas DataFrame with Sparse columns"
-        dataset = openml.datasets.functions.create_dataset(
-            name=name,
-            description=description,
-            creator=creator,
-            contributor=None,
-            collection_date=collection_date,
-            language=language,
-            licence=licence,
-            default_target_attribute="y",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation=citation,
-            attributes="auto",
-            data=df,
-            version_label="test",
-            original_data_url=original_data_url,
-            paper_url=paper_url,
-        )
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.id)
-        TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
-        assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
-            "Uploaded ARFF does not match original one"
-        )
-        assert _get_online_dataset_format(dataset.id) == "sparse_arff", "Wrong format for dataset"
-
-        # Check that we can overwrite the attributes
-        data = [["a"], ["b"], ["c"], ["d"], ["e"]]
-        column_names = ["rnd_str"]
-        df = pd.DataFrame(data, columns=column_names)
-        df["rnd_str"] = df["rnd_str"].astype("category")
-        attributes = {"rnd_str": ["a", "b", "c", "d", "e", "f", "g"]}
-        dataset = openml.datasets.functions.create_dataset(
-            name=name,
-            description=description,
-            creator=creator,
-            contributor=None,
-            collection_date=collection_date,
-            language=language,
-            licence=licence,
-            default_target_attribute="rnd_str",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation=citation,
-            attributes=attributes,
-            data=df,
-            version_label="test",
-            original_data_url=original_data_url,
-            paper_url=paper_url,
-        )
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.id)
-        TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
-        downloaded_data = _get_online_dataset_arff(dataset.id)
-        assert downloaded_data == dataset._dataset, "Uploaded ARFF does not match original one"
-        assert "@ATTRIBUTE rnd_str {a, b, c, d, e, f, g}" in downloaded_data
-
     def test_ignore_attributes_dataset(self):
         data = [
             ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
@@ -1520,6 +1395,132 @@ def test_get_online_dataset_format():
     assert dataset.format.lower() == _get_online_dataset_format(dataset_id), (
         "The format of the ARFF files is different"
     )
+
+
+@pytest.mark.test_server
+def test_create_dataset_pandas():
+    data = [
+        ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
+        ["b", "sunny", 80.0, 90.0, "TRUE", "no"],
+        ["c", "overcast", 83.0, 86.0, "FALSE", "yes"],
+        ["d", "rainy", 70.0, 96.0, "FALSE", "yes"],
+        ["e", "rainy", 68.0, 80.0, "FALSE", "yes"],
+    ]
+    column_names = [
+        "rnd_str",
+        "outlook",
+        "temperature",
+        "humidity",
+        "windy",
+        "play",
+    ]
+    df = pd.DataFrame(data, columns=column_names)
+    # enforce the type of each column
+    df["outlook"] = df["outlook"].astype("category")
+    df["windy"] = df["windy"].astype("bool")
+    df["play"] = df["play"].astype("category")
+    # meta-information
+    name = f"{TestBase._get_sentinel()}-pandas_testing_dataset"
+    description = "Synthetic dataset created from a Pandas DataFrame"
+    creator = "OpenML tester"
+    collection_date = "01-01-2018"
+    language = "English"
+    licence = "MIT"
+    citation = "None"
+    original_data_url = "http://openml.github.io/openml-python"
+    paper_url = "http://openml.github.io/openml-python"
+    dataset = openml.datasets.functions.create_dataset(
+        name=name,
+        description=description,
+        creator=creator,
+        contributor=None,
+        collection_date=collection_date,
+        language=language,
+        licence=licence,
+        default_target_attribute="play",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation=citation,
+        attributes="auto",
+        data=df,
+        version_label="test",
+        original_data_url=original_data_url,
+        paper_url=paper_url,
+    )
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.id)
+    TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
+    assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
+        "Uploaded ARFF does not match original one"
+    )
+
+    # Check that DataFrame with Sparse columns are supported properly
+    sparse_data = scipy.sparse.coo_matrix(
+        (
+            [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+            ([0, 1, 1, 2, 2, 3, 3], [0, 1, 2, 0, 2, 0, 1]),
+        ),
+    )
+    column_names = ["input1", "input2", "y"]
+    df = pd.DataFrame.sparse.from_spmatrix(sparse_data, columns=column_names)
+    # meta-information
+    description = "Synthetic dataset created from a Pandas DataFrame with Sparse columns"
+    dataset = openml.datasets.functions.create_dataset(
+        name=name,
+        description=description,
+        creator=creator,
+        contributor=None,
+        collection_date=collection_date,
+        language=language,
+        licence=licence,
+        default_target_attribute="y",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation=citation,
+        attributes="auto",
+        data=df,
+        version_label="test",
+        original_data_url=original_data_url,
+        paper_url=paper_url,
+    )
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.id)
+    TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
+    assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
+        "Uploaded ARFF does not match original one"
+    )
+    assert _get_online_dataset_format(dataset.id) == "sparse_arff", "Wrong format for dataset"
+
+    # Check that we can overwrite the attributes
+    data = [["a"], ["b"], ["c"], ["d"], ["e"]]
+    column_names = ["rnd_str"]
+    df = pd.DataFrame(data, columns=column_names)
+    df["rnd_str"] = df["rnd_str"].astype("category")
+    attributes = {"rnd_str": ["a", "b", "c", "d", "e", "f", "g"]}
+    dataset = openml.datasets.functions.create_dataset(
+        name=name,
+        description=description,
+        creator=creator,
+        contributor=None,
+        collection_date=collection_date,
+        language=language,
+        licence=licence,
+        default_target_attribute="rnd_str",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation=citation,
+        attributes=attributes,
+        data=df,
+        version_label="test",
+        original_data_url=original_data_url,
+        paper_url=paper_url,
+    )
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.id)
+    TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
+    downloaded_data = _get_online_dataset_arff(dataset.id)
+    assert downloaded_data == dataset._dataset, "Uploaded ARFF does not match original one"
+    assert "@ATTRIBUTE rnd_str {a, b, c, d, e, f, g}" in downloaded_data
 
 
 @pytest.mark.parametrize(
