@@ -112,18 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.production_server
-    def test__name_to_id_with_multiple_active_error(self):
-        """With multiple active datasets, retrieve the least recent active."""
-        self.use_production_server()
-        self.assertRaisesRegex(  # noqa: PT027
-            ValueError,
-            "Multiple active datasets exist with name 'iris'.",
-            openml.datasets.functions._name_to_id,
-            dataset_name="iris",
-            error_if_multiple=True,
-        )
-
     @pytest.mark.test_server
     def test__name_to_id_name_does_not_exist(self):
         """With multiple active datasets, retrieve the least recent active."""
@@ -1490,6 +1478,19 @@ def test_name_to_id_with_multiple_active():
 def test_name_to_id_with_version():
     """With multiple active datasets, allow retrieval of a specific version."""
     assert openml.datasets.functions._name_to_id("iris", version=3) == 969
+
+
+@pytest.mark.production_server
+def test_name_to_id_with_multiple_active_error():
+    """With multiple active datasets, retrieve the least recent active."""
+    with pytest.raises(
+        ValueError,
+        match=r"Multiple active datasets exist with name 'iris'\.",
+    ):
+        openml.datasets.functions._name_to_id(
+            dataset_name="iris",
+            error_if_multiple=True,
+        )
 
 
 @pytest.mark.parametrize(
