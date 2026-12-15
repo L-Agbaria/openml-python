@@ -92,18 +92,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_edit_data_user_cannot_edit_field_of_other_users_dataset(self):
-        # Check server exception when a non-owner or non-admin tries to edit critical fields
-        self.assertRaisesRegex(  # noqa: PT027
-            OpenMLServerException,
-            "Dataset can only be edited by the owner or an administrator. "
-            "Fork the dataset if changes are required.",
-            edit_dataset,
-            data_id=128,
-            default_target_attribute="y",
-        )
-
-    @pytest.mark.test_server
     def test_data_fork(self):
         did = 1
         result = fork_dataset(did)
@@ -1597,6 +1585,20 @@ def test_data_edit_cannot_edit_critical_field_if_dataset_has_task():
     ):
         edit_dataset(
             data_id=did,
+            default_target_attribute="y",
+        )
+
+
+@pytest.mark.test_server
+def test_edit_data_user_cannot_edit_field_of_other_users_dataset():
+    # Check server exception when a non-owner or non-admin tries to edit critical fields
+    with pytest.raises(
+        OpenMLServerException,
+        match=r"Dataset can only be edited by the owner or an administrator. "
+        "Fork the dataset if changes are required.",
+    ):
+        edit_dataset(
+            data_id=128,
             default_target_attribute="y",
         )
 
