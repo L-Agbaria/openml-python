@@ -1893,7 +1893,7 @@ def _assert_datasets_retrieved_successfully(
 
 @pytest.mark.parametrize(
     ("with_data", "with_qualities", "with_features"),
-    itertools.product([True, False], repeat=3),
+    list(itertools.product([True, False], repeat=3)),
 )
 @pytest.mark.test_server
 def test_get_dataset_lazy_behavior(
