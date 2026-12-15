@@ -113,16 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test_illegal_character_tag(self):
-        dataset = openml.datasets.get_dataset(1)
-        tag = "illegal_tag&"
-        try:
-            dataset.push_tag(tag)
-            raise AssertionError()
-        except openml.exceptions.OpenMLServerException as e:
-            assert e.code == 477  # noqa: PT017
-
-    @pytest.mark.test_server
     def test_illegal_length_tag(self):
         dataset = openml.datasets.get_dataset(1)
         tag = "a" * 65
@@ -1490,6 +1480,17 @@ def test_check_datasets_active():
         openml.datasets.check_datasets_active(
             dataset_ids=[79],
         )
+
+
+@pytest.mark.test_server
+def test_illegal_character_tag():
+    dataset = openml.datasets.get_dataset(1)
+    tag = "illegal_tag&"
+    try:
+        dataset.push_tag(tag)
+        raise AssertionError()
+    except openml.exceptions.OpenMLServerException as e:
+        assert e.code == 477  # noqa: PT017
 
 
 @pytest.mark.parametrize(
