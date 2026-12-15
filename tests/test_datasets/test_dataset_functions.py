@@ -107,12 +107,6 @@ class TestOpenMLDataset(TestBase):
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
     @pytest.mark.test_server
-    def test_list_qualities(self):
-        qualities = openml.datasets.list_qualities()
-        assert isinstance(qualities, list) is True
-        assert all(isinstance(q, str) for q in qualities) is True
-
-    @pytest.mark.test_server
     def test_get_dataset_cache_format_pickle(self):
         dataset = openml.datasets.get_dataset(1)
         dataset.get_data()
@@ -1605,6 +1599,13 @@ def test_create_dataset_attributes_auto_without_df():
             original_data_url=original_data_url,
             paper_url=paper_url,
         )
+
+
+@pytest.mark.test_server
+def test_list_qualities():
+    qualities = openml.datasets.list_qualities()
+    assert isinstance(qualities, list) is True
+    assert all(isinstance(q, str) for q in qualities) is True
 
 
 @pytest.mark.parametrize(
