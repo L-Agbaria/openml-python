@@ -112,20 +112,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test_get_dataset_force_refresh_cache(self):
-        openml.datasets.get_dataset(2)
-        did_cache_file = self._get_cache_filename(2)
-        change_time = os.stat(did_cache_file).st_mtime  # noqa: PTH116
-
-        # Test default
-        openml.datasets.get_dataset(2)
-        assert change_time == os.stat(did_cache_file).st_mtime  # noqa: PTH116
-
-        # Test refresh
-        openml.datasets.get_dataset(2, force_refresh_cache=True)
-        assert change_time != os.stat(did_cache_file).st_mtime  # noqa: PTH116
-
-    @pytest.mark.test_server
     def test_get_dataset_force_refresh_cache_clean_start(self):
         with pytest.raises(FileNotFoundError):
             self._get_cache_filename(2)
@@ -1499,6 +1485,21 @@ def test_get_dataset_qualities():
     qualities = _get_dataset_qualities_file(2)
     assert isinstance(qualities, Path)
     assert qualities.exists()
+
+
+@pytest.mark.test_server
+def test_get_dataset_force_refresh_cache():
+    openml.datasets.get_dataset(2)
+    did_cache_file = openml._backend.http_client.cache_path_from_url("data/2")
+    change_time = did_cache_file.stat().st_mtime
+
+    # Test default
+    openml.datasets.get_dataset(2)
+    assert change_time == did_cache_file.stat().st_mtime
+
+    # Test refresh
+    openml.datasets.get_dataset(2, force_refresh_cache=True)
+    assert change_time != did_cache_file.stat().st_mtime
 
 
 @pytest.mark.parametrize(
