@@ -108,23 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.skip(reason="URL upload disabled since PHP API v1.3.2")
-    @pytest.mark.test_server
-    def test_upload_dataset_with_url(self):
-        dataset = OpenMLDataset(
-            f"{self._get_sentinel()}-UploadTestWithURL",
-            "test",
-            data_format="arff",
-            version=1,
-            url="https://www.openml.org/data/download/61/dataset_61_iris.arff",
-        )
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.dataset_id)
-        TestBase.logger.info(
-            f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
-        )
-        assert isinstance(dataset.dataset_id, int)
-
     def _assert_status_of_dataset(self, *, did: int, status: str):
         """Asserts there is exactly one dataset with id `did` and its current status is `status`"""
         # need to use listing fn, as this is immune to cache
@@ -1505,6 +1488,24 @@ def test_retrieve_class_labels(static_cache_dir):
     custom_ds.features[31].data_type = "string"
     labels = custom_ds.retrieve_class_labels(target_name=custom_ds.features[31].name)
     assert labels == ["COIL", "SHEET"]
+
+
+@pytest.mark.skip(reason="URL upload disabled since PHP API v1.3.2")
+@pytest.mark.test_server
+def test_upload_dataset_with_url():
+    dataset = OpenMLDataset(
+        f"{TestBase._get_sentinel()}-UploadTestWithURL",
+        "test",
+        data_format="arff",
+        version=1,
+        url="https://www.openml.org/data/download/61/dataset_61_iris.arff",
+    )
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.dataset_id)
+    TestBase.logger.info(
+        f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
+    )
+    assert isinstance(dataset.dataset_id, int)
 
 
 @pytest.mark.parametrize(
