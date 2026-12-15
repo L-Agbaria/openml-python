@@ -108,15 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def test_attributes_arff_from_df_mixed_dtype_categories(self):
-        # liac-arff imposed categorical attributes to be of sting dtype. We
-        # raise an error if this is not the case.
-        df = pd.DataFrame([[1], ["2"], [3.0]])
-        df[0] = df[0].astype("category")
-        err_msg = "The column '0' of the dataframe is of 'category' dtype."
-        with pytest.raises(ValueError, match=err_msg):
-            attributes_arff_from_df(df)
-
     def test_attributes_arff_from_df_unknown_dtype(self):
         # check that an error is raised when the dtype is not supptagorted by
         # liac-arff
@@ -1510,6 +1501,16 @@ def test_attributes_arff_from_df_numeric_column():
         ("0.5", "INTEGER"),
         ("target", "INTEGER"),
     ]
+
+
+def test_attributes_arff_from_df_mixed_dtype_categories():
+    # liac-arff imposed categorical attributes to be of sting dtype. We
+    # raise an error if this is not the case.
+    df = pd.DataFrame([[1], ["2"], [3.0]])
+    df[0] = df[0].astype("category")
+    err_msg = "The column '0' of the dataframe is of 'category' dtype."
+    with pytest.raises(ValueError, match=err_msg):
+        attributes_arff_from_df(df)
 
 
 @pytest.mark.parametrize(
