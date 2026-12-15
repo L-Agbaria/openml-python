@@ -106,17 +106,6 @@ class TestOpenMLDataset(TestBase):
                 time.sleep(poll_delay)
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
-    def test_data_edit_requires_field(self):
-        # Check server exception when no field to edit is provided
-        with pytest.raises(
-            ValueError,
-            match=r"Please provide atleast one field among description, creator, "
-            r"contributor, collection_date, language, citation, "
-            r"original_data_url, default_target_attribute, row_id_attribute, "
-            r"ignore_attribute or paper_url to edit\.",
-        ):
-            edit_dataset(data_id=64)  # blood-transfusion-service-center
-
     @pytest.mark.test_server
     def test_data_edit_requires_valid_dataset(self):
         # Check server exception when unknown dataset is provided
@@ -1609,6 +1598,18 @@ def test_data_edit_critical_field():
                 raise e
             time.sleep(10)
             # Delete the cache dir to get the newer version of the dataset
+
+
+def test_data_edit_requires_field():
+    # Check server exception when no field to edit is provided
+    with pytest.raises(
+        ValueError,
+        match=r"Please provide atleast one field among description, creator, "
+        r"contributor, collection_date, language, citation, "
+        r"original_data_url, default_target_attribute, row_id_attribute, "
+        r"ignore_attribute or paper_url to edit\.",
+    ):
+        edit_dataset(data_id=64)  # blood-transfusion-service-center
 
 
 @pytest.mark.parametrize(
