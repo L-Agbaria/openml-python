@@ -1487,10 +1487,14 @@ def test_get_dataset_qualities():
     assert qualities.exists()
 
 
+def _get_cache_filename(did):
+    return openml._backend.http_client.cache_path_from_url(f"data/{did}")
+
+
 @pytest.mark.test_server
 def test_get_dataset_force_refresh_cache():
     openml.datasets.get_dataset(2)
-    did_cache_file = openml._backend.http_client.cache_path_from_url("data/2")
+    did_cache_file = _get_cache_filename(2)
     change_time = did_cache_file.stat().st_mtime
 
     # Test default
