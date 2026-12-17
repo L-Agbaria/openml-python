@@ -182,7 +182,8 @@ class TestBase(unittest.TestCase):
                 )
             TestBase.publish_tracker[entity_type].pop(delete_index)
 
-    def _get_sentinel(self, sentinel: str | None = None) -> str:
+    @staticmethod
+    def _get_sentinel(sentinel: str | None = None) -> str:
         if sentinel is None:
             # Create a unique prefix for the flow. Necessary because the flow
             # is identified by its name and external version online. Having a
