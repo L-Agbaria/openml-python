@@ -108,23 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.test_server
-    def test__retrieve_class_labels(self):
-        openml.config.set_root_cache_directory(self.static_cache_dir)
-        labels = openml.datasets.get_dataset(2).retrieve_class_labels()
-        assert labels == ["1", "2", "3", "4", "5", "U"]
-
-        labels = openml.datasets.get_dataset(2).retrieve_class_labels(
-            target_name="product-type",
-        )
-        assert labels == ["C", "H", "G"]
-
-        # Test workaround for string-typed class labels
-        custom_ds = openml.datasets.get_dataset(2)
-        custom_ds.features[31].data_type = "string"
-        labels = custom_ds.retrieve_class_labels(target_name=custom_ds.features[31].name)
-        assert labels == ["COIL", "SHEET"]
-
     @pytest.mark.skip(reason="URL upload disabled since PHP API v1.3.2")
     @pytest.mark.test_server
     def test_upload_dataset_with_url(self):
@@ -1504,6 +1487,24 @@ def test_publish_dataset(static_cache_dir):
         f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
     )
     assert isinstance(dataset.dataset_id, int)
+
+
+@pytest.mark.test_server
+def test_retrieve_class_labels(static_cache_dir):
+    openml.config.set_root_cache_directory(static_cache_dir)
+    labels = openml.datasets.get_dataset(2).retrieve_class_labels()
+    assert labels == ["1", "2", "3", "4", "5", "U"]
+
+    labels = openml.datasets.get_dataset(2).retrieve_class_labels(
+        target_name="product-type",
+    )
+    assert labels == ["C", "H", "G"]
+
+    # Test workaround for string-typed class labels
+    custom_ds = openml.datasets.get_dataset(2)
+    custom_ds.features[31].data_type = "string"
+    labels = custom_ds.retrieve_class_labels(target_name=custom_ds.features[31].name)
+    assert labels == ["COIL", "SHEET"]
 
 
 @pytest.mark.parametrize(
