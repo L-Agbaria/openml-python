@@ -112,18 +112,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test__getarff_md5_issue(self):
-        dataset = openml.datasets.get_dataset(61, download_data=False)
-        assert dataset.url is not None
-        dataset.md5_checksum = "abc"
-
-        with pytest.raises(
-            OpenMLHashException,
-            match=r"expected checksum abc when downloading .*",
-        ):
-            _get_dataset_arff(dataset)
-
-    @pytest.mark.test_server
     def test__get_dataset_features(self):
         features_file = _get_dataset_features_file(2)
         assert isinstance(features_file, Path)
@@ -1496,6 +1484,19 @@ def test_get_dataset_parquet_file_does_not_exist():
     }
     path = _get_dataset_parquet(description)
     assert path is None, "_get_dataset_parquet returns None if no file is found"
+
+
+@pytest.mark.test_server
+def test_getarff_md5_issue():
+    dataset = openml.datasets.get_dataset(61, download_data=False)
+    assert dataset.url is not None
+    dataset.md5_checksum = "abc"
+
+    with pytest.raises(
+        OpenMLHashException,
+        match=r"expected checksum abc when downloading .*",
+    ):
+        _get_dataset_arff(dataset)
 
 
 @pytest.mark.parametrize(
