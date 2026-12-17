@@ -106,29 +106,6 @@ class TestOpenMLDataset(TestBase):
                 time.sleep(poll_delay)
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
-    @pytest.mark.test_server
-    def test_data_edit_critical_field(self):
-        # only owners (or admin) can edit all fields of datasets
-        # for this, we need to first clone a dataset to do changes
-        did = fork_dataset(1)
-        self._wait_for_dataset_being_processed(did)
-        result = edit_dataset(did, default_target_attribute="shape", ignore_attribute="oil")
-        assert did == result
-
-        n_tries = 10
-        # we need to wait for the edit to be reflected on the server
-        for i in range(n_tries):
-            edited_dataset = openml.datasets.get_dataset(did, force_refresh_cache=True)
-            try:
-                assert edited_dataset.default_target_attribute == "shape", edited_dataset
-                assert edited_dataset.ignore_attribute == ["oil"], edited_dataset
-                break
-            except AssertionError as e:
-                if i == n_tries - 1:
-                    raise e
-                time.sleep(10)
-                # Delete the cache dir to get the newer version of the dataset
-
     def test_data_edit_requires_field(self):
         # Check server exception when no field to edit is provided
         with pytest.raises(
@@ -1608,6 +1585,30 @@ def test_get_dataset_cache_format_feather():
     assert X.shape == (150, 5)
     assert len(categorical) == X.shape[1]
     assert len(attribute_names) == X.shape[1]
+
+
+@pytest.mark.test_server
+def test_data_edit_critical_field():
+    # only owners (or admin) can edit all fields of datasets
+    # for this, we need to first clone a dataset to do changes
+    did = fork_dataset(1)
+    _wait_for_dataset_being_processed(did)
+    result = edit_dataset(did, default_target_attribute="shape", ignore_attribute="oil")
+    assert did == result
+
+    n_tries = 10
+    # we need to wait for the edit to be reflected on the server
+    for i in range(n_tries):
+        edited_dataset = openml.datasets.get_dataset(did, force_refresh_cache=True)
+        try:
+            assert edited_dataset.default_target_attribute == "shape", edited_dataset
+            assert edited_dataset.ignore_attribute == ["oil"], edited_dataset
+            break
+        except AssertionError as e:
+            if i == n_tries - 1:
+                raise e
+            time.sleep(10)
+            # Delete the cache dir to get the newer version of the dataset
 
 
 @pytest.mark.parametrize(
