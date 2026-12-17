@@ -113,14 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test_get_datasets_by_mixed(self):
-        # did 1 and 2 on the test server:
-        dids = ["anneal", 2]
-        datasets = openml.datasets.get_datasets(dids)
-        assert len(datasets) == 2
-        _assert_datasets_retrieved_successfully(datasets)
-
-    @pytest.mark.test_server
     def test_get_datasets(self):
         dids = [1, 2]
         datasets = openml.datasets.get_datasets(dids)
@@ -1491,6 +1483,15 @@ def test_name_to_id_version_does_not_exist():
 def test_get_datasets_by_name():
     # did 1 and 2 on the test server:
     dids = ["anneal", "kr-vs-kp"]
+    datasets = openml.datasets.get_datasets(dids)
+    assert len(datasets) == 2
+    _assert_datasets_retrieved_successfully(datasets)
+
+
+@pytest.mark.test_server
+def test_get_datasets_by_mixed():
+    # did 1 and 2 on the test server:
+    dids = ["anneal", 2]
     datasets = openml.datasets.get_datasets(dids)
     assert len(datasets) == 2
     _assert_datasets_retrieved_successfully(datasets)
