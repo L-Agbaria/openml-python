@@ -108,18 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def _get_cache_filename(self, did):
-        return self.http_client.cache_path_from_url(f"data/{did}")
-
-    @pytest.mark.test_server
-    def test_get_dataset_force_refresh_cache_clean_start(self):
-        with pytest.raises(FileNotFoundError):
-            self._get_cache_filename(2)
-
-        openml.datasets.get_dataset(2, force_refresh_cache=True)
-
-        assert self._get_cache_filename(2).exists()
-
     def test_deletion_of_cache_dir(self):
         # Simple removal
         did_cache_dir = _create_cache_directory_for_id(
@@ -1504,6 +1492,16 @@ def test_get_dataset_force_refresh_cache():
     # Test refresh
     openml.datasets.get_dataset(2, force_refresh_cache=True)
     assert change_time != did_cache_file.stat().st_mtime
+
+
+@pytest.mark.test_server
+def test_get_dataset_force_refresh_cache_clean_start():
+    with pytest.raises(FileNotFoundError):
+        _get_cache_filename(2)
+
+    openml.datasets.get_dataset(2, force_refresh_cache=True)
+
+    assert _get_cache_filename(2).exists()
 
 
 @pytest.mark.parametrize(
