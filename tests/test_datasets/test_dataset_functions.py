@@ -1486,11 +1486,9 @@ def test_check_datasets_active():
 def test_illegal_character_tag():
     dataset = openml.datasets.get_dataset(1)
     tag = "illegal_tag&"
-    try:
+    with pytest.raises(OpenMLServerException) as exc_info:
         dataset.push_tag(tag)
-        raise AssertionError()
-    except openml.exceptions.OpenMLServerException as e:
-        assert e.code == 477  # noqa: PT017
+    assert exc_info.value.code == 477
 
 
 @pytest.mark.parametrize(
