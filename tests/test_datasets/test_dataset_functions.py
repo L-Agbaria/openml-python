@@ -106,41 +106,6 @@ class TestOpenMLDataset(TestBase):
                 time.sleep(poll_delay)
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
-    def test_create_dataset_attributes_auto_without_df(self):
-        # attributes cannot be inferred without passing a dataframe
-        data = np.array([[1, 2, 3], [1.2, 2.5, 3.8], [2, 5, 8], [0, 1, 0]]).T
-        attributes = "auto"
-        name = "NumPy_testing_dataset"
-        description = "Synthetic dataset created from a NumPy array"
-        creator = "OpenML tester"
-        collection_date = "01-01-2018"
-        language = "English"
-        licence = "MIT"
-        default_target_attribute = f"col_{data.shape[1] - 1}"
-        citation = "None"
-        original_data_url = "http://openml.github.io/openml-python"
-        paper_url = "http://openml.github.io/openml-python"
-        err_msg = "Automatically inferring attributes requires a pandas"
-        with pytest.raises(ValueError, match=err_msg):
-            openml.datasets.functions.create_dataset(
-                name=name,
-                description=description,
-                creator=creator,
-                contributor=None,
-                collection_date=collection_date,
-                language=language,
-                licence=licence,
-                default_target_attribute=default_target_attribute,
-                row_id_attribute=None,
-                ignore_attribute=None,
-                citation=citation,
-                attributes=attributes,
-                data=data,
-                version_label="test",
-                original_data_url=original_data_url,
-                paper_url=paper_url,
-            )
-
     @pytest.mark.test_server
     def test_list_qualities(self):
         qualities = openml.datasets.list_qualities()
@@ -1604,6 +1569,42 @@ def test_create_dataset_row_id_attribute_inference():
         # the data
         expected_shape = (5, 3) if index_name is None else (5, 4)
         assert arff_data.shape == expected_shape
+
+
+def test_create_dataset_attributes_auto_without_df():
+    # attributes cannot be inferred without passing a dataframe
+    data = np.array([[1, 2, 3], [1.2, 2.5, 3.8], [2, 5, 8], [0, 1, 0]]).T
+    attributes = "auto"
+    name = "NumPy_testing_dataset"
+    description = "Synthetic dataset created from a NumPy array"
+    creator = "OpenML tester"
+    collection_date = "01-01-2018"
+    language = "English"
+    licence = "MIT"
+    default_target_attribute = f"col_{data.shape[1] - 1}"
+    citation = "None"
+    original_data_url = "http://openml.github.io/openml-python"
+    paper_url = "http://openml.github.io/openml-python"
+    err_msg = "Automatically inferring attributes requires a pandas"
+    with pytest.raises(ValueError, match=err_msg):
+        openml.datasets.functions.create_dataset(
+            name=name,
+            description=description,
+            creator=creator,
+            contributor=None,
+            collection_date=collection_date,
+            language=language,
+            licence=licence,
+            default_target_attribute=default_target_attribute,
+            row_id_attribute=None,
+            ignore_attribute=None,
+            citation=citation,
+            attributes=attributes,
+            data=data,
+            version_label="test",
+            original_data_url=original_data_url,
+            paper_url=paper_url,
+        )
 
 
 @pytest.mark.parametrize(
