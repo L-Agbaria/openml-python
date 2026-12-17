@@ -5,7 +5,6 @@ import itertools
 import os
 import random
 import time
-import uuid
 from collections.abc import Iterable
 from itertools import product
 from pathlib import Path
@@ -17,7 +16,6 @@ import pandas as pd
 import pytest
 import requests
 import scipy.sparse
-from oslo_concurrency import lockutils
 
 import openml
 from openml import OpenMLDataset
@@ -50,46 +48,6 @@ from openml.utils import _create_cache_directory_for_id, _tag_entity
 def _get_online_dataset_arff(dataset_id: int) -> str:
     dataset = openml.datasets.get_dataset(dataset_id, download_data=False)
     return _get_dataset_arff(dataset).read_text(encoding="utf8")
-
-
-class TestOpenMLDataset(TestBase):
-    _multiprocess_can_split_ = True
-
-    def tearDown(self):
-        self._remove_pickle_files()
-        super().tearDown()
-
-    def _remove_pickle_files(self):
-        self.lock_path = os.path.join(openml.config.get_cache_directory(), "locks")  # noqa: PTH118
-        for did in ["-1", "2"]:
-            with lockutils.external_lock(
-                name=f"datasets.functions.get_dataset:{did}",
-                lock_path=self.lock_path,
-            ):
-                pickle_path = os.path.join(  # noqa: PTH118
-                    openml.config.get_cache_directory(),
-                    "datasets",
-                    did,
-                    "dataset.pkl.py3",
-                )
-                try:  # noqa: SIM105
-                    os.remove(pickle_path)  # noqa: PTH107
-                except (OSError, FileNotFoundError):
-                    #  Replaced a bare except. Not sure why either of these would be acceptable.
-                    pass
-
-    def _check_dataset(self, dataset):
-        assert type(dataset) == dict  # noqa: E721
-        assert len(dataset) >= 2
-        assert "did" in dataset
-        assert isinstance(dataset["did"], int)
-        assert "status" in dataset
-        assert isinstance(dataset["status"], str)
-        assert dataset["status"] in ["in_preparation", "active", "deactivated"]
-
-    def _check_datasets(self, datasets):
-        for did in datasets:
-            self._check_dataset(datasets[did])
 
 
 @pytest.mark.test_server
@@ -1932,21 +1890,12 @@ def _assert_datasets_retrieved_successfully(
         assert has_data if with_data else not has_data
 
 
-@pytest.fixture
-def isolate_for_test():
-    t = TestOpenMLDataset()
-    t.setUp(tmpdir_suffix=uuid.uuid4().hex)
-    yield
-    t.tearDown()
-
-
 @pytest.mark.parametrize(
     ("with_data", "with_qualities", "with_features"),
     itertools.product([True, False], repeat=3),
 )
 @pytest.mark.test_server
 def test_get_dataset_lazy_behavior(
-    isolate_for_test,  # noqa: ARG001
     with_data: bool,
     with_qualities: bool,
     with_features: bool,  # noqa: ARG001, RUF100
