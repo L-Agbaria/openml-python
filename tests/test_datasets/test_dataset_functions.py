@@ -107,22 +107,6 @@ class TestOpenMLDataset(TestBase):
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
     @pytest.mark.test_server
-    def test_get_dataset_cache_format_pickle(self):
-        dataset = openml.datasets.get_dataset(1)
-        dataset.get_data()
-
-        assert type(dataset) == OpenMLDataset  # noqa: E721
-        assert dataset.name == "anneal"
-        assert len(dataset.features) > 1
-        assert len(dataset.qualities) > 4
-
-        X, _y, categorical, attribute_names = dataset.get_data()
-        assert isinstance(X, pd.DataFrame)
-        assert X.shape == (898, 39)
-        assert len(categorical) == X.shape[1]
-        assert len(attribute_names) == X.shape[1]
-
-    @pytest.mark.test_server
     def test_get_dataset_cache_format_feather(self):
         # This test crashed due to using the parquet file by default, which is downloaded
         # from minio. However, there is a mismatch between OpenML test server and minio IDs.
@@ -1606,6 +1590,23 @@ def test_list_qualities():
     qualities = openml.datasets.list_qualities()
     assert isinstance(qualities, list) is True
     assert all(isinstance(q, str) for q in qualities) is True
+
+
+@pytest.mark.test_server
+def test_get_dataset_cache_format_pickle():
+    dataset = openml.datasets.get_dataset(1)
+    dataset.get_data()
+
+    assert type(dataset) == OpenMLDataset  # noqa: E721
+    assert dataset.name == "anneal"
+    assert len(dataset.features) > 1
+    assert len(dataset.qualities) > 4
+
+    X, _y, categorical, attribute_names = dataset.get_data()
+    assert isinstance(X, pd.DataFrame)
+    assert X.shape == (898, 39)
+    assert len(categorical) == X.shape[1]
+    assert len(attribute_names) == X.shape[1]
 
 
 @pytest.mark.parametrize(
