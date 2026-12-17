@@ -112,16 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.test_server
-    def test_get_dataset_by_name(self):
-        dataset = openml.datasets.get_dataset("anneal")
-        assert type(dataset) == OpenMLDataset  # noqa: E721
-        assert dataset.dataset_id == 1
-        _assert_datasets_retrieved_successfully([dataset])
-
-        assert len(dataset.features) > 1
-        assert len(dataset.qualities) > 4
-
     @pytest.mark.skip("Feature is experimental, can not test against stable server.")
     def test_get_dataset_download_all_files(self):
         # openml.datasets.get_dataset(id, download_all_files=True)  # noqa: ERA001
@@ -1496,6 +1486,17 @@ def test_get_datasets():
     datasets = openml.datasets.get_datasets(dids)
     assert len(datasets) == 2
     _assert_datasets_retrieved_successfully(datasets)
+
+
+@pytest.mark.test_server
+def test_get_dataset_by_name():
+    dataset = openml.datasets.get_dataset("anneal")
+    assert type(dataset) == OpenMLDataset  # noqa: E721
+    assert dataset.dataset_id == 1
+    _assert_datasets_retrieved_successfully([dataset])
+
+    assert len(dataset.features) > 1
+    assert len(dataset.qualities) > 4
 
 
 @pytest.mark.parametrize(
