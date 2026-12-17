@@ -112,11 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.skip("Need to find dataset name of private dataset")
-    def test_dataset_by_name_cannot_access_private_data(self):
-        self.use_production_server()
-        self.assertRaises(OpenMLPrivateDatasetError, openml.datasets.get_dataset, "NAME_GOES_HERE")  # noqa: PT027
-
     @pytest.mark.test_server
     def test_get_dataset_lazy_all_functions(self):
         """Test that all expected functionality is available without downloading the dataset."""
@@ -1503,6 +1498,16 @@ def test_get_dataset_cannot_access_private_data():
     ):
         openml.datasets.get_dataset(
             dataset_id=45,
+        )
+
+
+@pytest.mark.skip("Need to find dataset name of private dataset")
+def test_dataset_by_name_cannot_access_private_data():
+    with pytest.raises(
+        OpenMLPrivateDatasetError,
+    ):
+        openml.datasets.get_dataset(
+            dataset_id="NAME_GOES_HERE",
         )
 
 
