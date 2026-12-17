@@ -112,11 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.test_server
-    def test_list_datasets_empty(self):
-        datasets = openml.datasets.list_datasets(tag="NoOneWouldUseThisTagAnyway")
-        assert datasets.empty
-
     @pytest.mark.production_server
     def test_check_datasets_active(self):
         # Have to test on live because there is no deactivated dataset on the test server.
@@ -1488,6 +1483,12 @@ def test_list_datasets_paginate():
         assert datasets["status"].dtype == pd.CategoricalDtype(
             categories=["in_preparation", "active", "deactivated"],
         )
+
+
+@pytest.mark.test_server
+def test_list_datasets_empty():
+    datasets = openml.datasets.list_datasets(tag="NoOneWouldUseThisTagAnyway")
+    assert datasets.empty
 
 
 @pytest.mark.parametrize(
