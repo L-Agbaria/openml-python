@@ -112,16 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    def test__download_s3_file_works_with_bucket_subdirectory(self):
-        s3_client = S3Client()
-        file_destination = s3_client.download_file(
-            source="https://data.openml.org/datasets/0000/0061/dataset_61.pq",
-            exists_ok=True,
-        )
-        assert os.path.isfile(file_destination), (  # noqa: PTH113
-            "download_file can download from subdirectories"
-        )
-
     @mock.patch.object(S3Client, "download_file")
     def test__get_dataset_parquet_is_cached(self, patch):
         with tempfile.TemporaryDirectory() as tmp_path:
@@ -1502,6 +1492,20 @@ def test_getarff_path_dataset_arff():
     arff_path = _get_dataset_arff(dataset)
     assert isinstance(arff_path, Path)
     assert arff_path.exists()
+
+
+@pytest.mark.test_server
+def test_download_s3_file_works_with_bucket_subdirectory():
+    dataset = openml.datasets.get_dataset(61, download_data=False)
+    assert dataset._parquet_url is not None
+
+    file_destination = S3Client().download_file(
+        source=dataset._parquet_url,
+        exists_ok=True,
+    )
+    assert os.path.isfile(file_destination), (  # noqa: PTH113
+        "download_file can download from subdirectories"
+    )
 
 
 @pytest.mark.parametrize(
