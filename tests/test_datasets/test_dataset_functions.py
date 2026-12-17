@@ -112,24 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.production_server
-    def test_check_datasets_active(self):
-        # Have to test on live because there is no deactivated dataset on the test server.
-        self.use_production_server()
-        active = openml.datasets.check_datasets_active(
-            [2, 17, 79],
-            raise_error_if_not_exist=False,
-        )
-        assert active[2]
-        assert not active[17]
-        assert active.get(79) is None
-        self.assertRaisesRegex(  # noqa: PT027
-            ValueError,
-            r"Could not find dataset\(s\) 79 in OpenML dataset list.",
-            openml.datasets.check_datasets_active,
-            [79],
-        )
-
     @pytest.mark.test_server
     def test_illegal_character_tag(self):
         dataset = openml.datasets.get_dataset(1)
@@ -1489,6 +1471,25 @@ def test_list_datasets_paginate():
 def test_list_datasets_empty():
     datasets = openml.datasets.list_datasets(tag="NoOneWouldUseThisTagAnyway")
     assert datasets.empty
+
+
+@pytest.mark.production_server
+def test_check_datasets_active():
+    # Have to test on live because there is no deactivated dataset on the test server.
+    active = openml.datasets.check_datasets_active(
+        [2, 17, 79],
+        raise_error_if_not_exist=False,
+    )
+    assert active[2]
+    assert not active[17]
+    assert active.get(79) is None
+    with pytest.raises(
+        ValueError,
+        match=r"Could not find dataset\(s\) 79 in OpenML dataset list.",
+    ):
+        openml.datasets.check_datasets_active(
+            dataset_ids=[79],
+        )
 
 
 @pytest.mark.parametrize(
