@@ -78,23 +78,6 @@ class TestOpenMLDataset(TestBase):
                     #  Replaced a bare except. Not sure why either of these would be acceptable.
                     pass
 
-    def _get_empty_param_for_dataset(self):
-        return {
-            "name": None,
-            "description": None,
-            "creator": None,
-            "contributor": None,
-            "collection_date": None,
-            "language": None,
-            "licence": None,
-            "default_target_attribute": None,
-            "row_id_attribute": None,
-            "ignore_attribute": None,
-            "citation": None,
-            "attributes": None,
-            "data": None,
-        }
-
     def _check_dataset(self, dataset):
         assert type(dataset) == dict  # noqa: E721
         assert len(dataset) >= 2
@@ -107,32 +90,6 @@ class TestOpenMLDataset(TestBase):
     def _check_datasets(self, datasets):
         for did in datasets:
             self._check_dataset(datasets[did])
-
-    def test_create_invalid_dataset(self):
-        data = [
-            "sunny",
-            "overcast",
-            "overcast",
-            "rainy",
-            "rainy",
-            "rainy",
-            "overcast",
-            "sunny",
-            "sunny",
-            "rainy",
-            "sunny",
-            "overcast",
-            "overcast",
-            "rainy",
-        ]
-
-        param = self._get_empty_param_for_dataset()
-        param["data"] = data
-
-        self.assertRaises(ValueError, create_dataset, **param)  # noqa: PT027
-
-        param["data"] = data[0]
-        self.assertRaises(ValueError, create_dataset, **param)  # noqa: PT027
 
     @pytest.mark.test_server
     def test_get_online_dataset_arff(self):
@@ -1511,6 +1468,52 @@ def test_create_dataset_sparse():
         "Uploaded ARFF does not match original one"
     )
     assert _get_online_dataset_format(xor_dataset.id) == "sparse_arff", "Wrong format for dataset"
+
+
+def _get_empty_param_for_dataset():
+    return {
+        "name": None,
+        "description": None,
+        "creator": None,
+        "contributor": None,
+        "collection_date": None,
+        "language": None,
+        "licence": None,
+        "default_target_attribute": None,
+        "row_id_attribute": None,
+        "ignore_attribute": None,
+        "citation": None,
+        "attributes": None,
+        "data": None,
+    }
+
+
+def test_create_invalid_dataset():
+    data = [
+        "sunny",
+        "overcast",
+        "overcast",
+        "rainy",
+        "rainy",
+        "rainy",
+        "overcast",
+        "sunny",
+        "sunny",
+        "rainy",
+        "sunny",
+        "overcast",
+        "overcast",
+        "rainy",
+    ]
+
+    param = _get_empty_param_for_dataset()
+    param["data"] = data
+    with pytest.raises(ValueError):  # noqa: PT011
+        create_dataset(**param)
+
+    param["data"] = data[0]
+    with pytest.raises(ValueError):  # noqa: PT011
+        create_dataset(**param)
 
 
 @pytest.mark.parametrize(
