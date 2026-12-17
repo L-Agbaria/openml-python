@@ -91,19 +91,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.test_server
-    def test_data_fork(self):
-        did = 1
-        result = fork_dataset(did)
-        assert did != result
-        # Check server exception when unknown dataset is provided
-        self.assertRaisesRegex(  # noqa: PT027
-            OpenMLServerException,
-            "Unknown dataset",
-            fork_dataset,
-            data_id=999999,
-        )
-
     @pytest.mark.production_server
     def test_list_datasets_with_high_size_parameter(self):
         # Testing on prod since concurrent deletion of uploded datasets make the test fail
@@ -1600,6 +1587,21 @@ def test_edit_data_user_cannot_edit_field_of_other_users_dataset():
         edit_dataset(
             data_id=128,
             default_target_attribute="y",
+        )
+
+
+@pytest.mark.test_server
+def test_data_fork():
+    did = 1
+    result = fork_dataset(did)
+    assert did != result
+    # Check server exception when unknown dataset is provided
+    with pytest.raises(
+        OpenMLServerException,
+        match=r"Unknown dataset",
+    ):
+        fork_dataset(
+            data_id=999999,
         )
 
 
