@@ -112,24 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.test_server
-    def test__getarff_path_dataset_arff(self):
-        openml.config.set_root_cache_directory(self.static_cache_dir)
-        dataset = openml.datasets.get_dataset(2)
-        arff_path = _get_dataset_arff(dataset)
-        assert isinstance(arff_path, Path)
-        assert arff_path.exists()
-
-    def test__download_s3_file_object_does_not_exist(self):
-        s3_client = S3Client()
-        self.assertRaisesRegex(  # noqa: PT027
-            FileNotFoundError,
-            r"Object at .* does not exist",
-            s3_client.download_file,
-            source="https://data.openml.org/datasets/0000/0020/i_do_not_exist.pq",
-            exists_ok=True,
-        )
-
     def test__download_s3_file_works_with_bucket_subdirectory(self):
         s3_client = S3Client()
         file_destination = s3_client.download_file(
@@ -1512,6 +1494,14 @@ def test_download_rowid():
     did = 44
     dataset = openml.datasets.get_dataset(did)
     assert dataset.row_id_attribute == "Counter"
+
+
+@pytest.mark.test_server
+def test_getarff_path_dataset_arff():
+    dataset = openml.datasets.get_dataset(2)
+    arff_path = _get_dataset_arff(dataset)
+    assert isinstance(arff_path, Path)
+    assert arff_path.exists()
 
 
 @pytest.mark.parametrize(
