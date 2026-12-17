@@ -108,32 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def test_attributes_arff_from_df(self):
-        # DataFrame case
-        df = pd.DataFrame(
-            [[1, 1.0, "xxx", "A", True], [2, 2.0, "yyy", "B", False]],
-            columns=["integer", "floating", "string", "category", "boolean"],
-        )
-        df["category"] = df["category"].astype("category")
-        attributes = attributes_arff_from_df(df)
-        assert attributes == [
-            ("integer", "INTEGER"),
-            ("floating", "REAL"),
-            ("string", "STRING"),
-            ("category", ["A", "B"]),
-            ("boolean", ["True", "False"]),
-        ]
-        # DataFrame with Sparse columns case
-        df = pd.DataFrame(
-            {
-                "integer": pd.arrays.SparseArray([1, 2, 0], fill_value=0),
-                "floating": pd.arrays.SparseArray([1.0, 2.0, 0], fill_value=0.0),
-            },
-        )
-        df["integer"] = df["integer"].astype(np.int64)
-        attributes = attributes_arff_from_df(df)
-        assert attributes == [("integer", "INTEGER"), ("floating", "REAL")]
-
     def test_attributes_arff_from_df_numeric_column(self):
         # Test column names are automatically converted to str if needed (#819)
         df = pd.DataFrame({0: [1, 2, 3], 0.5: [4, 5, 6], "target": [0, 1, 1]})
@@ -1508,6 +1482,33 @@ def test_data_status(static_cache_dir):
     with pytest.raises(ValueError):  # noqa: PT011
         openml.datasets.status_update(did, "in_preparation")
     _assert_status_of_dataset(did=did, status="active")
+
+
+def test_attributes_arff_from_df():
+    # DataFrame case
+    df = pd.DataFrame(
+        [[1, 1.0, "xxx", "A", True], [2, 2.0, "yyy", "B", False]],
+        columns=["integer", "floating", "string", "category", "boolean"],
+    )
+    df["category"] = df["category"].astype("category")
+    attributes = attributes_arff_from_df(df)
+    assert attributes == [
+        ("integer", "INTEGER"),
+        ("floating", "REAL"),
+        ("string", "STRING"),
+        ("category", ["A", "B"]),
+        ("boolean", ["True", "False"]),
+    ]
+    # DataFrame with Sparse columns case
+    df = pd.DataFrame(
+        {
+            "integer": pd.arrays.SparseArray([1, 2, 0], fill_value=0),
+            "floating": pd.arrays.SparseArray([1.0, 2.0, 0], fill_value=0.0),
+        },
+    )
+    df["integer"] = df["integer"].astype(np.int64)
+    attributes = attributes_arff_from_df(df)
+    assert attributes == [("integer", "INTEGER"), ("floating", "REAL")]
 
 
 @pytest.mark.parametrize(
