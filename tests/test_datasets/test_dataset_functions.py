@@ -109,40 +109,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_create_dataset_numpy(self):
-        data = np.array([[1, 2, 3], [1.2, 2.5, 3.8], [2, 5, 8], [0, 1, 0]]).T
-
-        attributes = [(f"col_{i}", "REAL") for i in range(data.shape[1])]
-
-        dataset = create_dataset(
-            name=f"{self._get_sentinel()}-NumPy_testing_dataset",
-            description="Synthetic dataset created from a NumPy array",
-            creator="OpenML tester",
-            contributor=None,
-            collection_date="01-01-2018",
-            language="English",
-            licence="MIT",
-            default_target_attribute=f"col_{data.shape[1] - 1}",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation="None",
-            attributes=attributes,
-            data=data,
-            version_label="test",
-            original_data_url="http://openml.github.io/openml-python",
-            paper_url="http://openml.github.io/openml-python",
-        )
-
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.id)
-        TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
-
-        assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
-            "Uploaded arff does not match original one"
-        )
-        assert _get_online_dataset_format(dataset.id) == "arff", "Wrong format for dataset"
-
-    @pytest.mark.test_server
     def test_create_dataset_list(self):
         data = [
             ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
@@ -1512,6 +1478,41 @@ def test_attributes_arff_from_df_unknown_dtype():
         err_msg = f"The dtype '{dt}' of the column '0' is not currently supported by liac-arff"
         with pytest.raises(ValueError, match=err_msg):
             attributes_arff_from_df(df)
+
+
+@pytest.mark.test_server
+def test_create_dataset_numpy():
+    data = np.array([[1, 2, 3], [1.2, 2.5, 3.8], [2, 5, 8], [0, 1, 0]]).T
+
+    attributes = [(f"col_{i}", "REAL") for i in range(data.shape[1])]
+
+    dataset = create_dataset(
+        name=f"{TestBase._get_sentinel()}-NumPy_testing_dataset",
+        description="Synthetic dataset created from a NumPy array",
+        creator="OpenML tester",
+        contributor=None,
+        collection_date="01-01-2018",
+        language="English",
+        licence="MIT",
+        default_target_attribute=f"col_{data.shape[1] - 1}",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation="None",
+        attributes=attributes,
+        data=data,
+        version_label="test",
+        original_data_url="http://openml.github.io/openml-python",
+        paper_url="http://openml.github.io/openml-python",
+    )
+
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.id)
+    TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
+
+    assert _get_online_dataset_arff(dataset.id) == dataset._dataset, (
+        "Uploaded arff does not match original one"
+    )
+    assert _get_online_dataset_format(dataset.id) == "arff", "Wrong format for dataset"
 
 
 @pytest.mark.parametrize(
