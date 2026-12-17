@@ -107,17 +107,6 @@ class TestOpenMLDataset(TestBase):
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
     @pytest.mark.test_server
-    def test_data_edit_requires_valid_dataset(self):
-        # Check server exception when unknown dataset is provided
-        self.assertRaisesRegex(  # noqa: PT027
-            OpenMLServerException,
-            "Unknown dataset",
-            edit_dataset,
-            data_id=999999,
-            description="xor operation dataset",
-        )
-
-    @pytest.mark.test_server
     def test_data_edit_cannot_edit_critical_field_if_dataset_has_task(self):
         # Need to own a dataset to be able to edit meta-data
         # Will be creating a forked version of an existing dataset to allow the unit test user
@@ -1610,6 +1599,19 @@ def test_data_edit_requires_field():
         r"ignore_attribute or paper_url to edit\.",
     ):
         edit_dataset(data_id=64)  # blood-transfusion-service-center
+
+
+@pytest.mark.test_server
+def test_data_edit_requires_valid_dataset():
+    # Check server exception when unknown dataset is provided
+    with pytest.raises(
+        OpenMLServerException,
+        match=r"Unknown dataset",
+    ):
+        edit_dataset(
+            data_id=999999,
+            description="xor operation dataset",
+        )
 
 
 @pytest.mark.parametrize(
