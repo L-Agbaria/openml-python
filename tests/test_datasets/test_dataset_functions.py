@@ -111,14 +111,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    def test__get_dataset_parquet_file_does_not_exist(self):
-        description = {
-            "oml:parquet_url": "https://data.openml.org/datasets/0000/0020/does_not_exist.pq",
-            "oml:id": "20",
-        }
-        path = _get_dataset_parquet(description)
-        assert path is None, "_get_dataset_parquet returns None if no file is found"
-
     @pytest.mark.test_server
     def test__getarff_md5_issue(self):
         dataset = openml.datasets.get_dataset(61, download_data=False)
@@ -1495,6 +1487,15 @@ def test_get_dataset_parquet_is_cached(patch, tmp_path):
     assert isinstance(path, Path), "_get_dataset_parquet returns a path"
     assert path == tmp_file_path
     assert path.is_file(), "_get_dataset_parquet returns path to real file"
+
+
+def test_get_dataset_parquet_file_does_not_exist():
+    description = {
+        "oml:parquet_url": "https://fake.openml.org/datasets/0000/0020/does_not_exist.pq",
+        "oml:id": "20",
+    }
+    path = _get_dataset_parquet(description)
+    assert path is None, "_get_dataset_parquet returns None if no file is found"
 
 
 @pytest.mark.parametrize(
