@@ -92,22 +92,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_get_online_dataset_arff(self):
-        dataset_id = 128  # iris -- one of the few datasets without parquet file
-        # lazy loading not used as arff file is checked.
-        dataset = openml.datasets.get_dataset(dataset_id, download_data=True)
-        decoder = arff.ArffDecoder()
-        # check if the arff from the dataset is
-        # the same as the arff from _get_arff function
-        d_format = (dataset.format).lower()
-
-        assert dataset._get_arff(d_format) == decoder.decode(
-            _get_online_dataset_arff(dataset_id),
-            encode_nominal=True,
-            return_type=arff.DENSE if d_format == "arff" else arff.COO,
-        ), "ARFF files are not equal"
-
-    @pytest.mark.test_server
     def test_topic_api_error(self):
         # Check server exception when non-admin accessses apis
         self.assertRaisesRegex(  # noqa: PT027
@@ -1514,6 +1498,23 @@ def test_create_invalid_dataset():
     param["data"] = data[0]
     with pytest.raises(ValueError):  # noqa: PT011
         create_dataset(**param)
+
+
+@pytest.mark.test_server
+def test_get_online_dataset_arff():
+    dataset_id = 128  # iris -- one of the few datasets without parquet file
+    # lazy loading not used as arff file is checked.
+    dataset = openml.datasets.get_dataset(dataset_id, download_data=True)
+    decoder = arff.ArffDecoder()
+    # check if the arff from the dataset is
+    # the same as the arff from _get_arff function
+    d_format = (dataset.format).lower()
+
+    assert dataset._get_arff(d_format) == decoder.decode(
+        _get_online_dataset_arff(dataset_id),
+        encode_nominal=True,
+        return_type=arff.DENSE if d_format == "arff" else arff.COO,
+    ), "ARFF files are not equal"
 
 
 @pytest.mark.parametrize(
