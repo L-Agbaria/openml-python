@@ -113,17 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test__name_to_id_version_does_not_exist(self):
-        """With multiple active datasets, retrieve the least recent active."""
-        self.assertRaisesRegex(  # noqa: PT027
-            RuntimeError,
-            "No active datasets exist with name 'iris' and version '100000'.",
-            openml.datasets.functions._name_to_id,
-            dataset_name="iris",
-            version=100000,
-        )
-
-    @pytest.mark.test_server
     def test_get_datasets_by_name(self):
         # did 1 and 2 on the test server:
         dids = ["anneal", "kr-vs-kp"]
@@ -1491,6 +1480,18 @@ def test_name_to_id_name_does_not_exist():
     ):
         openml.datasets.functions._name_to_id(
             dataset_name="does_not_exist",
+        )
+
+
+@pytest.mark.test_server
+def test_name_to_id_version_does_not_exist():
+    with pytest.raises(
+        RuntimeError,
+        match=r"No active datasets exist with name 'iris' and version '100000'\.",
+    ):
+        openml.datasets.functions._name_to_id(
+            dataset_name="iris",
+            version=100000,
         )
 
 
