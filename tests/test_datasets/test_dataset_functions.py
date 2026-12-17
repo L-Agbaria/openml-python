@@ -91,72 +91,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.test_server
-    def test_publish_fetch_ignore_attribute(self):
-        """Test to upload and retrieve dataset and check ignore_attributes"""
-        data = [
-            ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
-            ["b", "sunny", 80.0, 90.0, "TRUE", "no"],
-            ["c", "overcast", 83.0, 86.0, "FALSE", "yes"],
-            ["d", "rainy", 70.0, 96.0, "FALSE", "yes"],
-            ["e", "rainy", 68.0, 80.0, "FALSE", "yes"],
-        ]
-        column_names = [
-            "rnd_str",
-            "outlook",
-            "temperature",
-            "humidity",
-            "windy",
-            "play",
-        ]
-        df = pd.DataFrame(data, columns=column_names)
-        # enforce the type of each column
-        df["outlook"] = df["outlook"].astype("category")
-        df["windy"] = df["windy"].astype("bool")
-        df["play"] = df["play"].astype("category")
-        # meta-information
-        name = f"{self._get_sentinel()}-pandas_testing_dataset"
-        description = "Synthetic dataset created from a Pandas DataFrame"
-        creator = "OpenML tester"
-        collection_date = "01-01-2018"
-        language = "English"
-        licence = "MIT"
-        default_target_attribute = "play"
-        citation = "None"
-        original_data_url = "http://openml.github.io/openml-python"
-        paper_url = "http://openml.github.io/openml-python"
-
-        # pass a list to ignore_attribute
-        ignore_attribute = ["outlook", "windy"]
-        dataset = openml.datasets.functions.create_dataset(
-            name=name,
-            description=description,
-            creator=creator,
-            contributor=None,
-            collection_date=collection_date,
-            language=language,
-            licence=licence,
-            default_target_attribute=default_target_attribute,
-            row_id_attribute=None,
-            ignore_attribute=ignore_attribute,
-            citation=citation,
-            attributes="auto",
-            data=df,
-            version_label="test",
-            original_data_url=original_data_url,
-            paper_url=paper_url,
-        )
-
-        # publish dataset
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.id)
-        TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
-        # test if publish was successful
-        assert isinstance(dataset.id, int)
-
-        downloaded_dataset = self._wait_for_dataset_being_processed(dataset.id)
-        assert downloaded_dataset.ignore_attribute == ignore_attribute
-
     def _wait_for_dataset_being_processed(
         self, dataset_id, poll_delay: int = 10, max_waiting_time_seconds: int = 600
     ):
@@ -1583,6 +1517,91 @@ def test_invalid_attribute_validations(
             original_data_url=original_data_url,
             paper_url=paper_url,
         )
+
+
+def _wait_for_dataset_being_processed(
+    dataset_id,
+    poll_delay: int = 10,
+    max_waiting_time_seconds: int = 600,
+):
+    start_time = time.time()
+    while (time.time() - start_time) < max_waiting_time_seconds:
+        try:
+            # being able to download qualities is a sign that the dataset is processed
+            return openml.datasets.get_dataset(dataset_id, download_qualities=True)
+        except OpenMLServerException as e:
+            TestBase.logger.error(
+                f"Failed to fetch dataset:{dataset_id} with '{e!s}'.",
+            )
+            time.sleep(poll_delay)
+    raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
+
+
+@pytest.mark.test_server
+def test_publish_fetch_ignore_attribute():
+    """Test to upload and retrieve dataset and check ignore_attributes"""
+    data = [
+        ["a", "sunny", 85.0, 85.0, "FALSE", "no"],
+        ["b", "sunny", 80.0, 90.0, "TRUE", "no"],
+        ["c", "overcast", 83.0, 86.0, "FALSE", "yes"],
+        ["d", "rainy", 70.0, 96.0, "FALSE", "yes"],
+        ["e", "rainy", 68.0, 80.0, "FALSE", "yes"],
+    ]
+    column_names = [
+        "rnd_str",
+        "outlook",
+        "temperature",
+        "humidity",
+        "windy",
+        "play",
+    ]
+    df = pd.DataFrame(data, columns=column_names)
+    # enforce the type of each column
+    df["outlook"] = df["outlook"].astype("category")
+    df["windy"] = df["windy"].astype("bool")
+    df["play"] = df["play"].astype("category")
+    # meta-information
+    name = f"{TestBase._get_sentinel()}-pandas_testing_dataset"
+    description = "Synthetic dataset created from a Pandas DataFrame"
+    creator = "OpenML tester"
+    collection_date = "01-01-2018"
+    language = "English"
+    licence = "MIT"
+    default_target_attribute = "play"
+    citation = "None"
+    original_data_url = "http://openml.github.io/openml-python"
+    paper_url = "http://openml.github.io/openml-python"
+
+    # pass a list to ignore_attribute
+    ignore_attribute = ["outlook", "windy"]
+    dataset = openml.datasets.functions.create_dataset(
+        name=name,
+        description=description,
+        creator=creator,
+        contributor=None,
+        collection_date=collection_date,
+        language=language,
+        licence=licence,
+        default_target_attribute=default_target_attribute,
+        row_id_attribute=None,
+        ignore_attribute=ignore_attribute,
+        citation=citation,
+        attributes="auto",
+        data=df,
+        version_label="test",
+        original_data_url=original_data_url,
+        paper_url=paper_url,
+    )
+
+    # publish dataset
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.id)
+    TestBase.logger.info(f"collected from {__file__.split('/')[-1]}: {dataset.id}")
+    # test if publish was successful
+    assert isinstance(dataset.id, int)
+
+    downloaded_dataset = _wait_for_dataset_being_processed(dataset.id)
+    assert downloaded_dataset.ignore_attribute == ignore_attribute
 
 
 @pytest.mark.parametrize(
