@@ -108,19 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def test_deletion_of_cache_dir(self):
-        # Simple removal
-        did_cache_dir = _create_cache_directory_for_id(
-            DATASETS_CACHE_DIR_NAME,
-            1,
-        )
-        assert os.path.exists(did_cache_dir)  # noqa: PTH110
-        openml.utils._remove_cache_dir_for_id(
-            DATASETS_CACHE_DIR_NAME,
-            did_cache_dir,
-        )
-        assert not os.path.exists(did_cache_dir)  # noqa: PTH110
-
     @pytest.mark.test_server
     def test_publish_dataset(self):
         arff_file_path = (
@@ -1502,6 +1489,20 @@ def test_get_dataset_force_refresh_cache_clean_start():
     openml.datasets.get_dataset(2, force_refresh_cache=True)
 
     assert _get_cache_filename(2).exists()
+
+
+def test_deletion_of_cache_dir():
+    # Simple removal
+    did_cache_dir = _create_cache_directory_for_id(
+        DATASETS_CACHE_DIR_NAME,
+        1,
+    )
+    assert os.path.exists(did_cache_dir)  # noqa: PTH110
+    openml.utils._remove_cache_dir_for_id(
+        DATASETS_CACHE_DIR_NAME,
+        did_cache_dir,
+    )
+    assert not os.path.exists(did_cache_dir)  # noqa: PTH110
 
 
 @pytest.mark.parametrize(
