@@ -108,67 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def _assert_status_of_dataset(self, *, did: int, status: str):
-        """Asserts there is exactly one dataset with id `did` and its current status is `status`"""
-        # need to use listing fn, as this is immune to cache
-        result = openml.datasets.list_datasets(data_id=[did], status="all")
-        result = result.to_dict(orient="index")
-        # I think we should drop the test that one result is returned,
-        # the server should never return multiple results?
-        assert len(result) == 1
-        assert result[did]["status"] == status
-
-    @pytest.mark.skipif(
-        not os.environ.get(openml.config.OPENML_TEST_SERVER_ADMIN_KEY_ENV_VAR),
-        reason="Test requires admin key. Set OPENML_TEST_SERVER_ADMIN_KEY environment variable.",
-    )
-    @pytest.mark.test_server
-    def test_data_status(self):
-        arff_file_path = (
-            self.static_cache_dir
-            / "org"
-            / "openml"
-            / "test"
-            / "data"
-            / "download"
-            / "1666876"
-            / "phpFsFYVN"
-            / "body.arff"
-        )
-        dataset = OpenMLDataset(
-            f"TEST-{time.time()!s}-UploadTestWithFile",
-            "test",
-            data_format="arff",
-            version=1,
-            licence="public",
-            default_target_attribute="class",
-            data_file=arff_file_path,
-        )
-        dataset.publish()
-        dataset.publish()
-        TestBase._mark_entity_for_removal("data", dataset.dataset_id)
-        TestBase.logger.info(
-            f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
-        )
-        did = dataset.id
-
-        # admin key for test server (only admins can activate datasets.
-        # all users can deactivate their own datasets)
-        openml.config.apikey = TestBase.admin_key
-
-        openml.datasets.status_update(did, "active")
-        self._assert_status_of_dataset(did=did, status="active")
-
-        openml.datasets.status_update(did, "deactivated")
-        self._assert_status_of_dataset(did=did, status="deactivated")
-
-        openml.datasets.status_update(did, "active")
-        self._assert_status_of_dataset(did=did, status="active")
-
-        with pytest.raises(ValueError):  # noqa: PT011
-            openml.datasets.status_update(did, "in_preparation")
-        self._assert_status_of_dataset(did=did, status="active")
-
     def test_attributes_arff_from_df(self):
         # DataFrame case
         df = pd.DataFrame(
@@ -1506,6 +1445,69 @@ def test_upload_dataset_with_url():
         f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
     )
     assert isinstance(dataset.dataset_id, int)
+
+
+def _assert_status_of_dataset(*, did: int, status: str):
+    """Asserts there is exactly one dataset with id `did` and its current status is `status`"""
+    # need to use listing fn, as this is immune to cache
+    result = openml.datasets.list_datasets(data_id=[did], status="all")
+    result = result.to_dict(orient="index")
+    # I think we should drop the test that one result is returned,
+    # the server should never return multiple results?
+    assert len(result) == 1
+    assert result[did]["status"] == status
+
+
+@pytest.mark.skipif(
+    not os.environ.get(openml.config.OPENML_TEST_SERVER_ADMIN_KEY_ENV_VAR),
+    reason="Test requires admin key. Set OPENML_TEST_SERVER_ADMIN_KEY environment variable.",
+)
+@pytest.mark.test_server
+def test_data_status(static_cache_dir):
+    arff_file_path = (
+        static_cache_dir
+        / "org"
+        / "openml"
+        / "test"
+        / "data"
+        / "download"
+        / "1666876"
+        / "phpFsFYVN"
+        / "body.arff"
+    )
+    dataset = OpenMLDataset(
+        f"TEST-{time.time()!s}-UploadTestWithFile",
+        "test",
+        data_format="arff",
+        version=1,
+        licence="public",
+        default_target_attribute="class",
+        data_file=arff_file_path,
+    )
+    dataset.publish()
+    dataset.publish()
+    TestBase._mark_entity_for_removal("data", dataset.dataset_id)
+    TestBase.logger.info(
+        f"collected from {__file__.split('/')[-1]}: {dataset.dataset_id}",
+    )
+    did = dataset.id
+
+    # admin key for test server (only admins can activate datasets.
+    # all users can deactivate their own datasets)
+    openml.config.apikey = TestBase.admin_key
+
+    openml.datasets.status_update(did, "active")
+    _assert_status_of_dataset(did=did, status="active")
+
+    openml.datasets.status_update(did, "deactivated")
+    _assert_status_of_dataset(did=did, status="deactivated")
+
+    openml.datasets.status_update(did, "active")
+    _assert_status_of_dataset(did=did, status="active")
+
+    with pytest.raises(ValueError):  # noqa: PT011
+        openml.datasets.status_update(did, "in_preparation")
+    _assert_status_of_dataset(did=did, status="active")
 
 
 @pytest.mark.parametrize(
