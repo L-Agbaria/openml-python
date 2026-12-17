@@ -112,12 +112,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test__get_dataset_qualities(self):
-        qualities = _get_dataset_qualities_file(2)
-        assert isinstance(qualities, Path)
-        assert qualities.exists()
-
-    @pytest.mark.test_server
     def test_get_dataset_force_refresh_cache(self):
         openml.datasets.get_dataset(2)
         did_cache_file = self._get_cache_filename(2)
@@ -1498,6 +1492,13 @@ def test_get_dataset_features():
     features_file = _get_dataset_features_file(2)
     assert isinstance(features_file, Path)
     assert features_file.exists()
+
+
+@pytest.mark.test_server
+def test_get_dataset_qualities():
+    qualities = _get_dataset_qualities_file(2)
+    assert isinstance(qualities, Path)
+    assert qualities.exists()
 
 
 @pytest.mark.parametrize(
