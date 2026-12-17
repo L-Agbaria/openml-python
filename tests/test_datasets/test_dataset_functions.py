@@ -113,36 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.test_server
-    def test_get_dataset_lazy_all_functions(self):
-        """Test that all expected functionality is available without downloading the dataset."""
-        dataset = openml.datasets.get_dataset(1)
-        # We only tests functions as general integrity is tested by test_get_dataset_lazy
-
-        def ensure_absence_of_real_data():
-            assert not os.path.exists(  # noqa: PTH110
-                os.path.join(openml.config.get_cache_directory(), "datasets", "1", "dataset.arff")  # noqa: PTH118
-            )
-
-        tag = f"test_lazy_tag_{random.randint(1, 1000000)}"  # noqa: S311
-        dataset.push_tag(tag)
-        ensure_absence_of_real_data()
-
-        dataset.remove_tag(tag)
-        ensure_absence_of_real_data()
-
-        nominal_indices = dataset.get_features_by_type("nominal")
-        # fmt: off
-        correct = [0, 1, 2, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
-                   20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 35, 36, 37, 38]
-        # fmt: on
-        assert nominal_indices == correct
-        ensure_absence_of_real_data()
-
-        classes = dataset.retrieve_class_labels()
-        assert classes == ["1", "2", "3", "4", "5", "U"]
-        ensure_absence_of_real_data()
-
-    @pytest.mark.test_server
     def test_get_dataset_sparse(self):
         dataset = openml.datasets.get_dataset(102)
         X, *_ = dataset.get_data()
@@ -1509,6 +1479,37 @@ def test_dataset_by_name_cannot_access_private_data():
         openml.datasets.get_dataset(
             dataset_id="NAME_GOES_HERE",
         )
+
+
+@pytest.mark.test_server
+def test_get_dataset_lazy_all_functions():
+    """Test that all expected functionality is available without downloading the dataset."""
+    dataset = openml.datasets.get_dataset(1)
+    # We only tests functions as general integrity is tested by test_get_dataset_lazy
+
+    def ensure_absence_of_real_data():
+        assert not os.path.exists(  # noqa: PTH110
+            os.path.join(openml.config.get_cache_directory(), "datasets", "1", "dataset.arff")  # noqa: PTH118
+        )
+
+    tag = f"test_lazy_tag_{random.randint(1, 1000000)}"  # noqa: S311
+    dataset.push_tag(tag)
+    ensure_absence_of_real_data()
+
+    dataset.remove_tag(tag)
+    ensure_absence_of_real_data()
+
+    nominal_indices = dataset.get_features_by_type("nominal")
+    # fmt: off
+    correct = [0, 1, 2, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+                20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 35, 36, 37, 38]
+    # fmt: on
+    assert nominal_indices == correct
+    ensure_absence_of_real_data()
+
+    classes = dataset.retrieve_class_labels()
+    assert classes == ["1", "2", "3", "4", "5", "U"]
+    ensure_absence_of_real_data()
 
 
 @pytest.mark.parametrize(
