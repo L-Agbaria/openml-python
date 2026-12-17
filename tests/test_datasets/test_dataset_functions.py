@@ -92,25 +92,6 @@ class TestOpenMLDataset(TestBase):
             self._check_dataset(datasets[did])
 
     @pytest.mark.test_server
-    def test_topic_api_error(self):
-        # Check server exception when non-admin accessses apis
-        self.assertRaisesRegex(  # noqa: PT027
-            OpenMLServerException,
-            "Topic can only be added/removed by admin.",
-            _topic_add_dataset,
-            data_id=31,
-            topic="business",
-        )
-        # Check server exception when non-admin accessses apis
-        self.assertRaisesRegex(  # noqa: PT027
-            OpenMLServerException,
-            "Topic can only be added/removed by admin.",
-            _topic_delete_dataset,
-            data_id=31,
-            topic="business",
-        )
-
-    @pytest.mark.test_server
     def test_get_online_dataset_format(self):
         # Phoneme dataset
         dataset_id = 77
@@ -1515,6 +1496,29 @@ def test_get_online_dataset_arff():
         encode_nominal=True,
         return_type=arff.DENSE if d_format == "arff" else arff.COO,
     ), "ARFF files are not equal"
+
+
+@pytest.mark.test_server
+def test_topic_api_error():
+    # Check server exception when non-admin accessses apis
+    with pytest.raises(
+        OpenMLServerException,
+        match=r"Topic can only be added/removed by admin\.",
+    ):
+        _topic_add_dataset(
+            data_id=31,
+            topic="business",
+        )
+
+    # Check server exception when non-admin accessses apis
+    with pytest.raises(
+        OpenMLServerException,
+        match=r"Topic can only be added/removed by admin\.",
+    ):
+        _topic_delete_dataset(
+            data_id=31,
+            topic="business",
+        )
 
 
 @pytest.mark.parametrize(
