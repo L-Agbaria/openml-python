@@ -1488,7 +1488,7 @@ def test_name_to_id_with_multiple_active():
 
 @pytest.mark.production_server
 def test_name_to_id_with_version():
-    """With multiple active datasets, retrieve the least recent active."""
+    """With multiple active datasets, allow retrieval of a specific version."""
     assert openml.datasets.functions._name_to_id("iris", version=3) == 969
 
 
