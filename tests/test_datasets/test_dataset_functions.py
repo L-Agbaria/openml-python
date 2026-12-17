@@ -107,39 +107,6 @@ class TestOpenMLDataset(TestBase):
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
     @pytest.mark.test_server
-    def test_get_dataset_cache_format_feather(self):
-        # This test crashed due to using the parquet file by default, which is downloaded
-        # from minio. However, there is a mismatch between OpenML test server and minio IDs.
-        # The parquet file on minio with ID 128 is not the iris dataset from the test server.
-        dataset = openml.datasets.get_dataset(128, cache_format="feather")
-        # Workaround
-        dataset._parquet_url = None
-        dataset.parquet_file = None
-        dataset.get_data()
-
-        # Check if dataset is written to cache directory using feather
-        assert dataset.data_file is not None
-        arff_file = Path(dataset.data_file)
-        feather_file = arff_file.with_name("body.feather")
-        pickle_file = arff_file.with_name("body.feather.attributes.pkl.py3")
-        data = pd.read_feather(feather_file)
-        assert feather_file.is_file(), "Feather file is missing"
-        assert pickle_file.is_file(), "Attributes pickle file is missing"
-        assert data.shape == (150, 5)
-
-        # Check if get_data is able to retrieve feather data
-        assert type(dataset) == OpenMLDataset  # noqa: E721
-        assert dataset.name == "iris"
-        assert len(dataset.features) > 1
-        assert len(dataset.qualities) > 4
-
-        X, _y, categorical, attribute_names = dataset.get_data()
-        assert isinstance(X, pd.DataFrame)
-        assert X.shape == (150, 5)
-        assert len(categorical) == X.shape[1]
-        assert len(attribute_names) == X.shape[1]
-
-    @pytest.mark.test_server
     def test_data_edit_critical_field(self):
         # only owners (or admin) can edit all fields of datasets
         # for this, we need to first clone a dataset to do changes
@@ -1605,6 +1572,40 @@ def test_get_dataset_cache_format_pickle():
     X, _y, categorical, attribute_names = dataset.get_data()
     assert isinstance(X, pd.DataFrame)
     assert X.shape == (898, 39)
+    assert len(categorical) == X.shape[1]
+    assert len(attribute_names) == X.shape[1]
+
+
+@pytest.mark.test_server
+def test_get_dataset_cache_format_feather():
+    # This test crashed due to using the parquet file by default, which is downloaded
+    # from minio. However, there is a mismatch between OpenML test server and minio IDs.
+    # The parquet file on minio with ID 128 is not the iris dataset from the test server.
+    dataset = openml.datasets.get_dataset(128, cache_format="feather")
+    # Workaround
+    dataset._parquet_url = None
+    dataset.parquet_file = None
+    dataset.get_data()
+
+    # Check if dataset is written to cache directory using feather
+    assert dataset.data_file is not None
+    arff_file = Path(dataset.data_file)
+    feather_file = arff_file.with_name("body.feather")
+    pickle_file = arff_file.with_name("body.feather.attributes.pkl.py3")
+    data = pd.read_feather(feather_file)
+    assert feather_file.is_file(), "Feather file is missing"
+    assert pickle_file.is_file(), "Attributes pickle file is missing"
+    assert data.shape == (150, 5)
+
+    # Check if get_data is able to retrieve feather data
+    assert type(dataset) == OpenMLDataset  # noqa: E721
+    assert dataset.name == "iris"
+    assert len(dataset.features) > 1
+    assert len(dataset.qualities) > 4
+
+    X, _y, categorical, attribute_names = dataset.get_data()
+    assert isinstance(X, pd.DataFrame)
+    assert X.shape == (150, 5)
     assert len(categorical) == X.shape[1]
     assert len(attribute_names) == X.shape[1]
 
