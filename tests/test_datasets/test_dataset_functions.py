@@ -106,63 +106,6 @@ class TestOpenMLDataset(TestBase):
                 time.sleep(poll_delay)
         raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
 
-    @pytest.mark.test_server
-    def test_create_dataset_row_id_attribute_inference(self):
-        # meta-information
-        name = f"{self._get_sentinel()}-pandas_testing_dataset"
-        description = "Synthetic dataset created from a Pandas DataFrame"
-        creator = "OpenML tester"
-        collection_date = "01-01-2018"
-        language = "English"
-        licence = "MIT"
-        default_target_attribute = "target"
-        citation = "None"
-        original_data_url = "http://openml.github.io/openml-python"
-        paper_url = "http://openml.github.io/openml-python"
-        # Check that the index name is well inferred.
-        data = [["a", 1, 0], ["b", 2, 1], ["c", 3, 0], ["d", 4, 1], ["e", 5, 0]]
-        column_names = ["rnd_str", "integer", "target"]
-        df = pd.DataFrame(data, columns=column_names)
-        row_id_attr = [None, "integer"]
-        df_index_name = [None, "index_name"]
-        expected_row_id = [None, "index_name", "integer", "integer"]
-        for output_row_id, (row_id, index_name) in zip(
-            expected_row_id,
-            product(row_id_attr, df_index_name),
-            strict=False,
-        ):
-            df.index.name = index_name
-            dataset = openml.datasets.functions.create_dataset(
-                name=name,
-                description=description,
-                creator=creator,
-                contributor=None,
-                collection_date=collection_date,
-                language=language,
-                licence=licence,
-                default_target_attribute=default_target_attribute,
-                ignore_attribute=None,
-                citation=citation,
-                attributes="auto",
-                data=df,
-                row_id_attribute=row_id,
-                version_label="test",
-                original_data_url=original_data_url,
-                paper_url=paper_url,
-            )
-            assert dataset.row_id_attribute == output_row_id
-            dataset.publish()
-            TestBase._mark_entity_for_removal("data", dataset.id)
-            TestBase.logger.info(
-                f"collected from {__file__.split('/')[-1]}: {dataset.id}",
-            )
-            arff_dataset = arff.loads(_get_online_dataset_arff(dataset.id))
-            arff_data = np.array(arff_dataset["data"], dtype=object)
-            # if we set the name of the index then the index will be added to
-            # the data
-            expected_shape = (5, 3) if index_name is None else (5, 4)
-            assert arff_data.shape == expected_shape
-
     def test_create_dataset_attributes_auto_without_df(self):
         # attributes cannot be inferred without passing a dataframe
         data = np.array([[1, 2, 3], [1.2, 2.5, 3.8], [2, 5, 8], [0, 1, 0]]).T
@@ -1603,6 +1546,64 @@ def test_create_dataset_row_id_attribute_error():
             original_data_url=original_data_url,
             paper_url=paper_url,
         )
+
+
+@pytest.mark.test_server
+def test_create_dataset_row_id_attribute_inference():
+    # meta-information
+    name = f"{TestBase._get_sentinel()}-pandas_testing_dataset"
+    description = "Synthetic dataset created from a Pandas DataFrame"
+    creator = "OpenML tester"
+    collection_date = "01-01-2018"
+    language = "English"
+    licence = "MIT"
+    default_target_attribute = "target"
+    citation = "None"
+    original_data_url = "http://openml.github.io/openml-python"
+    paper_url = "http://openml.github.io/openml-python"
+    # Check that the index name is well inferred.
+    data = [["a", 1, 0], ["b", 2, 1], ["c", 3, 0], ["d", 4, 1], ["e", 5, 0]]
+    column_names = ["rnd_str", "integer", "target"]
+    df = pd.DataFrame(data, columns=column_names)
+    row_id_attr = [None, "integer"]
+    df_index_name = [None, "index_name"]
+    expected_row_id = [None, "index_name", "integer", "integer"]
+    for output_row_id, (row_id, index_name) in zip(
+        expected_row_id,
+        product(row_id_attr, df_index_name),
+        strict=False,
+    ):
+        df.index.name = index_name
+        dataset = openml.datasets.functions.create_dataset(
+            name=name,
+            description=description,
+            creator=creator,
+            contributor=None,
+            collection_date=collection_date,
+            language=language,
+            licence=licence,
+            default_target_attribute=default_target_attribute,
+            ignore_attribute=None,
+            citation=citation,
+            attributes="auto",
+            data=df,
+            row_id_attribute=row_id,
+            version_label="test",
+            original_data_url=original_data_url,
+            paper_url=paper_url,
+        )
+        assert dataset.row_id_attribute == output_row_id
+        dataset.publish()
+        TestBase._mark_entity_for_removal("data", dataset.id)
+        TestBase.logger.info(
+            f"collected from {__file__.split('/')[-1]}: {dataset.id}",
+        )
+        arff_dataset = arff.loads(_get_online_dataset_arff(dataset.id))
+        arff_data = np.array(arff_dataset["data"], dtype=object)
+        # if we set the name of the index then the index will be added to
+        # the data
+        expected_shape = (5, 3) if index_name is None else (5, 4)
+        assert arff_data.shape == expected_shape
 
 
 @pytest.mark.parametrize(
