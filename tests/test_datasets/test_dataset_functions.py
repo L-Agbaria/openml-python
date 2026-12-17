@@ -112,12 +112,6 @@ class TestOpenMLDataset(TestBase):
     def _get_cache_filename(self, did):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
-    @pytest.mark.production_server
-    def test_get_dataset_cannot_access_private_data(self):
-        # Issue324 Properly handle private datasets when trying to access them
-        self.use_production_server()
-        self.assertRaises(OpenMLPrivateDatasetError, openml.datasets.get_dataset, 45)  # noqa: PT027
-
     @pytest.mark.skip("Need to find dataset name of private dataset")
     def test_dataset_by_name_cannot_access_private_data(self):
         self.use_production_server()
@@ -1499,6 +1493,17 @@ def test_get_dataset_uint8_dtype():
     assert dataset.name == "anneal"
     df, _, _, _ = dataset.get_data()
     assert df["carbon"].dtype == "uint8"
+
+
+@pytest.mark.production_server
+def test_get_dataset_cannot_access_private_data():
+    # Issue324 Properly handle private datasets when trying to access them
+    with pytest.raises(
+        OpenMLPrivateDatasetError,
+    ):
+        openml.datasets.get_dataset(
+            dataset_id=45,
+        )
 
 
 @pytest.mark.parametrize(
