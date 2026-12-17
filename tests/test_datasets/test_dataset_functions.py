@@ -108,83 +108,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    @pytest.mark.test_server
-    def test_create_dataset_sparse(self):
-        # test the scipy.sparse.coo_matrix
-        sparse_data = scipy.sparse.coo_matrix(
-            (
-                [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-                ([0, 1, 1, 2, 2, 3, 3], [0, 1, 2, 0, 2, 0, 1]),
-            ),
-        )
-
-        column_names = [
-            ("input1", "REAL"),
-            ("input2", "REAL"),
-            ("y", "REAL"),
-        ]
-
-        xor_dataset = create_dataset(
-            name=f"{self._get_sentinel()}-XOR",
-            description="Dataset representing the XOR operation",
-            creator=None,
-            contributor=None,
-            collection_date=None,
-            language="English",
-            licence=None,
-            default_target_attribute="y",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation=None,
-            attributes=column_names,
-            data=sparse_data,
-            version_label="test",
-        )
-
-        xor_dataset.publish()
-        TestBase._mark_entity_for_removal("data", xor_dataset.id)
-        TestBase.logger.info(
-            f"collected from {__file__.split('/')[-1]}: {xor_dataset.id}",
-        )
-        assert _get_online_dataset_arff(xor_dataset.id) == xor_dataset._dataset, (
-            "Uploaded ARFF does not match original one"
-        )
-        assert _get_online_dataset_format(xor_dataset.id) == "sparse_arff", (
-            "Wrong format for dataset"
-        )
-
-        # test the list of dicts sparse representation
-        sparse_data = [{0: 0.0}, {1: 1.0, 2: 1.0}, {0: 1.0, 2: 1.0}, {0: 1.0, 1: 1.0}]
-
-        xor_dataset = create_dataset(
-            name=f"{self._get_sentinel()}-XOR",
-            description="Dataset representing the XOR operation",
-            creator=None,
-            contributor=None,
-            collection_date=None,
-            language="English",
-            licence=None,
-            default_target_attribute="y",
-            row_id_attribute=None,
-            ignore_attribute=None,
-            citation=None,
-            attributes=column_names,
-            data=sparse_data,
-            version_label="test",
-        )
-
-        xor_dataset.publish()
-        TestBase._mark_entity_for_removal("data", xor_dataset.id)
-        TestBase.logger.info(
-            f"collected from {__file__.split('/')[-1]}: {xor_dataset.id}",
-        )
-        assert _get_online_dataset_arff(xor_dataset.id) == xor_dataset._dataset, (
-            "Uploaded ARFF does not match original one"
-        )
-        assert _get_online_dataset_format(xor_dataset.id) == "sparse_arff", (
-            "Wrong format for dataset"
-        )
-
     def test_create_invalid_dataset(self):
         data = [
             "sunny",
@@ -1514,6 +1437,80 @@ def test_create_dataset_list():
         "Uploaded ARFF does not match original one"
     )
     assert _get_online_dataset_format(dataset.id) == "arff", "Wrong format for dataset"
+
+
+@pytest.mark.test_server
+def test_create_dataset_sparse():
+    # test the scipy.sparse.coo_matrix
+    sparse_data = scipy.sparse.coo_matrix(
+        (
+            [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+            ([0, 1, 1, 2, 2, 3, 3], [0, 1, 2, 0, 2, 0, 1]),
+        ),
+    )
+
+    column_names = [
+        ("input1", "REAL"),
+        ("input2", "REAL"),
+        ("y", "REAL"),
+    ]
+
+    xor_dataset = create_dataset(
+        name=f"{TestBase._get_sentinel()}-XOR",
+        description="Dataset representing the XOR operation",
+        creator=None,
+        contributor=None,
+        collection_date=None,
+        language="English",
+        licence=None,
+        default_target_attribute="y",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation=None,
+        attributes=column_names,
+        data=sparse_data,
+        version_label="test",
+    )
+
+    xor_dataset.publish()
+    TestBase._mark_entity_for_removal("data", xor_dataset.id)
+    TestBase.logger.info(
+        f"collected from {__file__.split('/')[-1]}: {xor_dataset.id}",
+    )
+    assert _get_online_dataset_arff(xor_dataset.id) == xor_dataset._dataset, (
+        "Uploaded ARFF does not match original one"
+    )
+    assert _get_online_dataset_format(xor_dataset.id) == "sparse_arff", "Wrong format for dataset"
+
+    # test the list of dicts sparse representation
+    sparse_data = [{0: 0.0}, {1: 1.0, 2: 1.0}, {0: 1.0, 2: 1.0}, {0: 1.0, 1: 1.0}]
+
+    xor_dataset = create_dataset(
+        name=f"{TestBase._get_sentinel()}-XOR",
+        description="Dataset representing the XOR operation",
+        creator=None,
+        contributor=None,
+        collection_date=None,
+        language="English",
+        licence=None,
+        default_target_attribute="y",
+        row_id_attribute=None,
+        ignore_attribute=None,
+        citation=None,
+        attributes=column_names,
+        data=sparse_data,
+        version_label="test",
+    )
+
+    xor_dataset.publish()
+    TestBase._mark_entity_for_removal("data", xor_dataset.id)
+    TestBase.logger.info(
+        f"collected from {__file__.split('/')[-1]}: {xor_dataset.id}",
+    )
+    assert _get_online_dataset_arff(xor_dataset.id) == xor_dataset._dataset, (
+        "Uploaded ARFF does not match original one"
+    )
+    assert _get_online_dataset_format(xor_dataset.id) == "sparse_arff", "Wrong format for dataset"
 
 
 @pytest.mark.parametrize(
