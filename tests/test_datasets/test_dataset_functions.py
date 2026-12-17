@@ -113,13 +113,6 @@ class TestOpenMLDataset(TestBase):
         return self.http_client.cache_path_from_url(f"data/{did}")
 
     @pytest.mark.production_server
-    def test__name_to_id_with_deactivated(self):
-        """Check that an activated dataset is returned if an earlier deactivated one exists."""
-        self.use_production_server()
-        # /d/1 was deactivated
-        assert openml.datasets.functions._name_to_id("anneal", version=1) == 2
-
-    @pytest.mark.production_server
     def test__name_to_id_with_multiple_active(self):
         """With multiple active datasets, retrieve the least recent active."""
         self.use_production_server()
@@ -1490,6 +1483,13 @@ def test_illegal_length_tag():
         raise AssertionError()
     except openml.exceptions.OpenMLServerException as e:
         assert e.code == 477  # noqa: PT017
+
+
+@pytest.mark.production_server
+def test_name_to_id_with_deactivated():
+    """Check that an activated dataset is returned if an earlier deactivated one exists."""
+    # /d/1 was deactivated
+    assert openml.datasets.functions._name_to_id("anneal", version=1) == 2
 
 
 @pytest.mark.parametrize(
