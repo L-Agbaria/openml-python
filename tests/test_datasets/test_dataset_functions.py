@@ -91,48 +91,6 @@ class TestOpenMLDataset(TestBase):
         for did in datasets:
             self._check_dataset(datasets[did])
 
-    def _wait_for_dataset_being_processed(
-        self, dataset_id, poll_delay: int = 10, max_waiting_time_seconds: int = 600
-    ):
-        start_time = time.time()
-        while (time.time() - start_time) < max_waiting_time_seconds:
-            try:
-                # being able to download qualities is a sign that the dataset is processed
-                return openml.datasets.get_dataset(dataset_id, download_qualities=True)
-            except OpenMLServerException as e:
-                TestBase.logger.error(
-                    f"Failed to fetch dataset:{dataset_id} with '{e!s}'.",
-                )
-                time.sleep(poll_delay)
-        raise ValueError(f"TIMEOUT: Failed to fetch uploaded dataset - {dataset_id}")
-
-    @pytest.mark.test_server
-    def test_data_edit_cannot_edit_critical_field_if_dataset_has_task(self):
-        # Need to own a dataset to be able to edit meta-data
-        # Will be creating a forked version of an existing dataset to allow the unit test user
-        #  to edit meta-data of a dataset
-        did = fork_dataset(1)
-        self._wait_for_dataset_being_processed(did)
-        TestBase._mark_entity_for_removal("data", did)
-        # Need to upload a task attached to this data to test edit failure
-        task = create_task(
-            task_type=TaskType.SUPERVISED_CLASSIFICATION,
-            dataset_id=did,
-            target_name="class",
-            estimation_procedure_id=1,
-        )
-        task = task.publish()
-        TestBase._mark_entity_for_removal("task", task.task_id)
-        # Check server exception when owner/admin edits critical fields of dataset with tasks
-        self.assertRaisesRegex(  # noqa: PT027
-            OpenMLServerException,
-            "Critical features default_target_attribute, row_id_attribute and ignore_attribute "
-            "can only be edited for datasets without any tasks.",
-            edit_dataset,
-            data_id=did,
-            default_target_attribute="y",
-        )
-
     @pytest.mark.test_server
     def test_edit_data_user_cannot_edit_field_of_other_users_dataset(self):
         # Check server exception when a non-owner or non-admin tries to edit critical fields
@@ -1611,6 +1569,35 @@ def test_data_edit_requires_valid_dataset():
         edit_dataset(
             data_id=999999,
             description="xor operation dataset",
+        )
+
+
+@pytest.mark.test_server
+def test_data_edit_cannot_edit_critical_field_if_dataset_has_task():
+    # Need to own a dataset to be able to edit meta-data
+    # Will be creating a forked version of an existing dataset to allow the unit test user
+    #  to edit meta-data of a dataset
+    did = fork_dataset(1)
+    _wait_for_dataset_being_processed(did)
+    TestBase._mark_entity_for_removal("data", did)
+    # Need to upload a task attached to this data to test edit failure
+    task = create_task(
+        task_type=TaskType.SUPERVISED_CLASSIFICATION,
+        dataset_id=did,
+        target_name="class",
+        estimation_procedure_id=1,
+    )
+    task = task.publish()
+    TestBase._mark_entity_for_removal("task", task.task_id)
+    # Check server exception when owner/admin edits critical fields of dataset with tasks
+    with pytest.raises(
+        OpenMLServerException,
+        match=r"Critical features default_target_attribute, row_id_attribute and ignore_attribute "
+        "can only be edited for datasets without any tasks.",
+    ):
+        edit_dataset(
+            data_id=did,
+            default_target_attribute="y",
         )
 
 
